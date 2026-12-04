@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>M2 Coaches Hub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--m:#e6007e;--m2:#c4006b;--mt:#fde6f2;--ink:#151515;--mut:#6b6b73;--line:#e7e7ea;--bg:#f6f6f8;--card:#fff;--ok:#1f8a4c}
+*{box-sizing:border-box}
+body{margin:0;font-family:Montserrat,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+a{color:var(--m)}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%;background:#fff;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+input[type=checkbox]{width:auto;padding:0;margin:0 6px 0 0;accent-color:var(--m)}
+label.mut{display:inline-flex;align-items:center;white-space:nowrap}
+header{background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:12px;max-width:1100px;margin:0 auto;padding:12px 16px}
+.topwrap{background:#fff;border-bottom:3px solid var(--m)}
+.logoimg{height:42px;width:auto;display:block}
+.logoimg.big{height:90px;margin:0 auto 6px}
+.brand{font-weight:700;font-size:15px;line-height:1.1;color:var(--ink)}
+.brand small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.who{margin-left:auto;text-align:right;font-size:12px;color:var(--mut)}
+.who b{color:var(--ink);display:block;font-size:13px}
+.who button{background:none;border:0;color:var(--m);padding:0;font-size:12px}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:1100px;margin:0 auto;padding:0 12px}
+nav button{background:none;border:0;color:#ddd;padding:10px 12px;border-bottom:3px solid transparent;white-space:nowrap;font-weight:600;font-size:14px}
+nav button.on{color:#fff;border-color:var(--m)}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h2{font-size:20px;margin:4px 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.bar select,.bar input{width:auto;min-width:140px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:8px 14px;font-weight:600;font-size:13px;color:var(--mut)}
+.seg button.on{background:var(--m);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.code{display:inline-block;background:var(--m);color:#fff;font-weight:700;font-size:12px;padding:3px 8px;border-radius:6px}
+.code.no{background:var(--ink)}
+.tname{font-weight:700;font-size:16px;margin:8px 0 2px}
+.mut{color:var(--mut);font-size:13px}
+.slots{margin:10px 0;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.slot b{display:inline-block;width:38px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{border:1px solid var(--m);color:var(--m);background:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px;text-decoration:none;display:inline-block}
+.btn.solid{background:var(--m);color:#fff}
+.btn.ghost{border-color:var(--line);color:var(--ink)}
+.btn:disabled{opacity:.5}
+.files{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.files a{display:block;padding:6px 0;text-decoration:none;font-size:13px}
+.wk{font-size:12px;font-weight:700;color:var(--mut);margin-top:6px}.wkd{border:1px solid var(--line);border-radius:8px;margin-top:6px;padding:0 10px}.wkd summary{cursor:pointer;padding:9px 0;font-weight:700;font-size:13px;list-style:none}.wkd summary::-webkit-details-marker{display:none}.wkd summary:before{content:'\25B8  ';color:var(--mut)}.wkd[open] summary:before{content:'\25BE  '}.wkd[open]{padding-bottom:8px}
+.next{background:var(--mt);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.day{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;min-height:120px}
+.day h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+.day.today{border-color:var(--m);box-shadow:0 0 0 2px var(--mt)}
+.ev{border-left:4px solid var(--m);background:#fafafa;border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:12px}
+.ev.no{border-color:var(--ink)}
+.ev .t{font-weight:700}
+.dtabs{display:none}
+.month{font-weight:800;margin:18px 0 8px;font-size:15px;color:var(--m)}
+.row{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;align-items:flex-start}
+.date{min-width:54px;text-align:center;border-right:1px solid var(--line);padding-right:10px}
+.date b{display:block;font-size:22px;line-height:1}
+.date span{font-size:11px;color:var(--mut);text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip{font-size:11px;font-weight:700;background:#eee;border-radius:5px;padding:2px 6px}
+.chip.mine{background:var(--m);color:#fff}
+.tag{font-size:11px;font-weight:700;color:var(--m);text-transform:uppercase}
+.news{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.news.pin{border-color:var(--m)}
+.news h3{margin:0 0 4px;font-size:16px}
+.news p{white-space:pre-wrap;margin:8px 0 0}
+form.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;margin-bottom:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.reply{background:var(--mt);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:13px;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+.login{max-width:380px;margin:8vh auto;background:#fff;border-radius:18px;padding:28px;border:1px solid var(--line);text-align:center}
+.login p{color:var(--mut)}
+.login form{display:grid;gap:10px;margin-top:16px}
+.err{color:#c00;font-size:13px;min-height:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:9}
+.load{color:var(--mut);padding:30px;text-align:center}
+.empty{color:var(--mut);padding:20px;text-align:center;background:#fff;border:1px dashed var(--line);border-radius:12px}
+@media (max-width:760px){
+  .days{grid-template-columns:1fr}
+  .day{display:none}.day.show{display:block}
+  .dtabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:8px}
+  .dtabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-weight:700;font-size:12px}
+  .dtabs button.on{background:var(--m);color:#fff;border-color:var(--m)}
+  .two{grid-template-columns:1fr}
+  .brand small{display:none}
+}
+/* schedule por horário e quadra */
+.dt2{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px}
+.dt2 button{flex:1 0 64px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 6px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;line-height:1.15}
+.dt2 button small{display:block;font-weight:600;font-size:10.5px;color:var(--mut)}
+.dt2 button.today:not(.on){border-color:var(--m);color:var(--m)}
+.dt2 button.on{background:var(--m);color:#fff;border-color:var(--m)}
+.dt2 button.on small{color:#fff;opacity:.85}
+.dt2 .dd{display:block;font-weight:600;font-size:12px;margin-top:1px}
+.wkbar{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.wkbar b{font-size:14px}
+.wkbar button{border:1px solid var(--line);background:#fff;border-radius:8px;min-width:34px;height:32px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.wkbar button.now{font-size:12px;padding:0 10px;color:var(--m);border-color:var(--m)}
+.dayh{font-weight:800;font-size:15px;margin:-4px 0 10px}
+.site-h{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);margin:18px 0 8px}
+.site-h::after{content:"";flex:1;height:1px;background:var(--line)}
+.blk{display:grid;grid-template-columns:96px 1fr;gap:10px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.blk.mine{border-color:var(--m);box-shadow:0 0 0 2px var(--mt)}
+.when b{display:block;font-size:18px;font-weight:800;white-space:nowrap}
+.when span{font-size:12px;color:var(--mut)}
+.venues{display:flex;flex-direction:column;gap:10px;min-width:0}
+.vn{font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--mut);margin-bottom:5px}
+.cts{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.ct{border:1px solid var(--line);border-radius:10px;padding:6px 8px 3px;background:var(--bg)}
+.ct.me{border-color:var(--m);background:var(--mt)}
+.ct .cn{display:block;font-size:11px;font-weight:700;color:var(--mut);margin-bottom:4px}
+.chip{display:inline-block;font-weight:800;font-size:13px;padding:2px 7px;border-radius:6px;background:#fff;border:1px solid var(--line);margin:0 4px 4px 0}
+.chip.me{background:var(--m);border-color:var(--m);color:#fff}
+.chip.mcx::after{content:"MC";margin-left:5px;font-size:9px;font-weight:800;letter-spacing:.4px;padding:1px 4px;border-radius:4px;background:var(--ink);color:#fff;vertical-align:1px}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;color:var(--mut);margin:-4px 0 10px}
+.legend .chip{margin:0}
+.mc{grid-column:2;font-size:12.5px;line-height:1.45;background:var(--bg);border-radius:10px;padding:8px 10px}
+.mc .lb{display:block;font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--m);margin-bottom:2px}
+.mc .you{font-weight:800;color:var(--m)}
+@media (max-width:760px){
+  .blk{grid-template-columns:1fr;gap:8px}
+  .when b{display:inline;font-size:16px;margin-right:6px}
+  .mc{grid-column:1}
+  .cts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.sfl{display:flex;flex-direction:column;gap:8px}.sf{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.sf .si{font-size:22px}.sf .sn{flex:1;min-width:0}.sf .sn b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}.sf .sn small{color:var(--mut);font-size:12px}.sf button.btn{cursor:pointer}@media(max-width:560px){.sf{flex-wrap:wrap}.sf .sn{flex-basis:calc(100% - 40px)}}
+.fbf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px}.fbf select,.fbf input[type=search]{width:auto;min-width:140px;flex:1 1 140px}.fbf label{display:inline-flex;align-items:center;gap:6px;flex:0 1 auto}.fbf input[type=date]{width:auto}.fbf2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.nb{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--m);color:#fff;font-size:11px;font-weight:800;text-align:center;margin-left:6px;padding:0 5px}.nbox{background:var(--mt);border:1px solid var(--m);border-radius:14px;padding:12px 14px;margin:0 0 16px}.nbox .ni{border-top:1px solid rgba(0,0,0,.08);padding:8px 0}.nbox .ni:first-of-type{border-top:0;margin-top:6px}.nbox .ni a{font-size:13px}
+</style>
+</head>
+<body>
+<div id="app"><div class="load">Loading…</div></div>
+<div class="toast" id="toast"></div>
+
+<script>window.onerror=function(m,s,l,c){var a=document.getElementById("app");if(a)a.innerHTML="<pre style=\"padding:20px;white-space:pre-wrap\">Error: "+m+" (line "+l+":"+c+")</pre>";};</script>
+<script>
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const DAYNAME = {Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Sun:'Sunday'};
+let D = null, TOKEN = null, VIEW = 'teams';
+const UI = {teamScope:'mine', schedScope:'all', site:'All', day:null, calScope:'mine', calTeam:'', calPast:false, q:''};
+
+function store(k, v){ var P=window.__M2P||(window.__M2P={}); try{ if(v===undefined){ var x=null; try{ x=localStorage.getItem(k); }catch(e){} return x!=null?x:(P[k]!=null?P[k]:null); } if(v===null){ try{ localStorage.removeItem(k); }catch(e){} delete P[k]; } else { try{ localStorage.setItem(k, v); }catch(e){} P[k]=v; } try{ parent.postMessage({m2store:1,k:k,v:v},'*'); }catch(e){} }catch(e){ return null; } }
+const API='https://script.google.com/macros/s/AKfycbxCvKIp_EhQPyGb-Zo1Tl9SlzHLNCVa7r7aclvt0_MgOyd_U_ZI1_R_uH26Z0nQAaDf/exec';
+async function call(fn){ const args=[].slice.call(arguments,1); let last;
+  for(let i=0;i<3;i++){
+    try{
+      const r=await fetch(API,{method:'POST',body:JSON.stringify({fn:fn,args:args}),credentials:'omit',redirect:'follow'});
+      const txt=await r.text(); let j; try{ j=JSON.parse(txt); }catch(e){ throw new Error('RETRY'); }
+      if(j.ok) return j.data;
+      const m=String(j.error||'Error').replace(/^Error:\s*/,'');
+      if(/AUTH/.test(m)){ logout(true); return new Promise(()=>{}); }
+      throw new Error(m);
+    }catch(e){ last=e; if(e.message!=='RETRY' && e.name!=='TypeError') throw e; await new Promise(r=>setTimeout(r,800*(i+1))); }
+  }
+  throw new Error('Could not reach the server. Check your connection and try again.'); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; clearTimeout(toast.h); toast.h=setTimeout(()=>t.style.display='none',3500); }
+function $(s){ return document.querySelector(s); }
+function fmt12(t){ if(!t) return ''; let [h,m]=t.split(':').map(Number); const ap=h>=12?'pm':'am'; h=h%12||12; return h+(m?':'+String(m).padStart(2,'0'):'')+' '+ap; }
+function range(a,b){ const A=fmt12(a), B=fmt12(b); return (A.slice(-2)===B.slice(-2) ? A.slice(0,-3) : A)+' – '+B; }
+function dObj(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function mineSet(){ return new Set(D.mine); }
+function teamBy(code){ return D.teams.find(t=>t.code===code) || {code:code, team:code}; }
+function short(code){ return code; }
+const LOGO = 'https:\/\/irp.cdn-website.com/838b9763/dms3rep/multi/m2v_new+pink_logo.jpeg';
+
+/* ---------------- login ---------------- */
+function showLogin(msg){
+  document.getElementById('app').innerHTML = `
+  <div class="login">
+    <img class="logoimg big" src="${LOGO}" alt="M2 Volleyball Club">
+    <h2>Coaches Hub</h2>
+    <p>Sign in with the email the club has on file for you. We'll send you a 6-digit code.</p>
+    <form id="f1"><input id="em" type="email" placeholder="you@email.com" required autocomplete="email">
+      <button class="btn solid" type="submit">Send me a code</button></form>
+    <form id="f2" style="display:none"><input id="cd" inputmode="numeric" maxlength="6" placeholder="6-digit code" required>
+      <button class="btn solid" type="submit">Sign in</button>
+      <button class="btn ghost" type="button" id="back">Use another email</button></form>
+    <div class="err" id="er">${esc(msg||'')}</div>
+  </div>`;
+  const em=$('#em'); const saved=store('m2email'); if(saved) em.value=saved;
+  $('#f1').onsubmit = async e => { e.preventDefault(); $('#er').textContent='';
+    const b=e.target.querySelector('button'); b.disabled=true; b.textContent='Sending…';
+    try{ const r=await call('api_requestCode', em.value); store('m2email', em.value.trim());
+      $('#f1').style.display='none'; $('#f2').style.display='grid'; $('#cd').focus();
+      $('#er').style.color='var(--mut)';
+      $('#er').textContent = r.wait ? 'A code was just sent — check your inbox (and spam).' : 'If this email is registered, a code is on its way. Check your inbox (and spam).';
+    }catch(x){ $('#er').textContent=x.message; } b.disabled=false; b.textContent='Send me a code'; };
+  $('#f2').onsubmit = async e => { e.preventDefault(); $('#er').style.color=''; $('#er').textContent='';
+    try{ const r=await call('api_verify', em.value, $('#cd').value); TOKEN=r.token; store('m2token', TOKEN); boot(); }
+    catch(x){ $('#er').textContent=x.message; } };
+  $('#back').onclick = () => { $('#f2').style.display='none'; $('#f1').style.display='grid'; $('#er').textContent=''; };
+}
+function logout(expired){ if(TOKEN && !expired) call('api_logout', TOKEN).catch(()=>{}); TOKEN=null; store('m2token', null); D=null; showLogin(expired?'Your session expired. Please sign in again.':''); }
+
+/* ---------------- shell ---------------- */
+async function boot(){
+  document.getElementById('app').innerHTML='<div class="load">Loading…</div>';
+  try{ D = await call('api_bootstrap', TOKEN); }catch(x){ if(TOKEN) showLogin(x.message); return; }
+  if(!D) return;
+  if(D.user.staff){ UI.teamScope = D.mine.length ? 'mine':'all'; UI.calScope = UI.teamScope; }
+  else { UI.teamScope='mine'; }
+  shell(); show(VIEW); loadNotif(); if(!UI.notifT) UI.notifT=setInterval(loadNotif, 5*60*1000);
+}
+function shell(){
+  const tabs = [['teams','My teams'],['schedule','Weekly schedule'],['calendar','Calendar'],['news','Notices'],['study','Study'],['feedback','Feedback']];
+  if(D.user.staff) tabs.push(['staff','Staff']);
+  const role = {owner:'Owner', editor:'Coaching staff', coach:'Coach'}[D.user.role];
+  document.getElementById('app').innerHTML = `
+  <header><div class="topwrap"><div class="top"><img class="logoimg" src="${LOGO}" alt="M2 Volleyball Club">
+    <div class="brand">Coaches Hub<small>M2 Volleyball Club</small></div>
+    <div class="who"><b>${esc(D.user.name)}</b>${esc(role)} · <button onclick="logout()">Sign out</button></div></div></div>
+    <nav>${tabs.map(t=>`<button data-v="${t[0]}">${t[1]}</button>`).join('')}${D.user.staff?`<a href="planner.html" style="margin-left:auto;color:#fff;background:var(--m);border-radius:999px;padding:6px 14px;align-self:center;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap">Planner ↗</a>`:''}</nav></header>
+  <main id="main"></main>`;
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.v));
+}
+function show(v){ VIEW=v; document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+  ({teams:vTeams, schedule:vSchedule, calendar:vCalendar, news:vNews, feedback:vFeedback, study:vStudy, staff:vStaff}[v]||vTeams)(); window.scrollTo(0,0); }
+function seg(name, opts, cur){ return `<div class="seg" data-seg="${name}">${opts.map(o=>`<button data-k="${o[0]}" class="${o[0]===cur?'on':''}">${o[1]}</button>`).join('')}</div>`; }
+function bindSeg(name, fn){ document.querySelectorAll(`[data-seg="${name}"] button`).forEach(b=>b.onclick=()=>fn(b.dataset.k)); }
+
+/* ---------------- My teams ---------------- */
+function slotsFor(code){ return D.schedule.filter(s=>s.code===code); }
+function nextEvent(code){ const t=todayStr(); return D.calendar.find(e=>e.date>=t && (e.teams==='All'||e.teams.split(/[,\s]+/).includes(code))); }
+function venueName(v, site){ return v || (site==='North' ? 'Paul Duke' : 'Chamblee'); }
+function vTeams(){
+  const m = mineSet();
+  let list = D.teams.filter(t => UI.teamScope==='all' || m.has(t.code));
+  if(UI.q) list = list.filter(t => (t.code+' '+t.team+' '+t.coach).toLowerCase().includes(UI.q.toLowerCase()));
+  const head = D.user.staff ? `<div class="bar">${seg('ts',[['mine','My teams'],['all','All teams']],UI.teamScope)}
+     <input id="q" placeholder="Search team or coach" value="${esc(UI.q)}"></div>` : '';
+  $('#main').innerHTML = `<h2>${UI.teamScope==='all'?'All teams':'My teams'}</h2>${head}
+   ${list.length ? `<div class="grid">${list.map(teamCard).join('')}</div>` :
+     `<div class="empty">${UI.teamScope==='mine' ? "You don't have a team assigned yet. Talk to the coaching staff." : 'No team found.'}</div>`}`;
+  bindSeg('ts', k=>{UI.teamScope=k; vTeams();});
+  const q=$('#q'); if(q){ q.oninput=()=>{UI.q=q.value; clearTimeout(q.h); q.h=setTimeout(()=>{vTeams(); const n=$('#q'); n.focus(); n.setSelectionRange(n.value.length,n.value.length);},250);}; }
+  document.querySelectorAll('[data-files]').forEach(b=>b.onclick=()=>loadFiles(b));
+}
+function teamCard(t){
+  const s = slotsFor(t.code), n = nextEvent(t.code);
+  return `<div class="card"><span class="code ${t.site==='North'?'no':''}">${t.code}</span>
+   <div class="tname">${esc(t.team)}</div><div class="mut">${esc(t.coach||'Coach to be confirmed')}</div>
+   <div class="slots">${s.length ? s.map(x=>`<div class="slot"><b>${x.day}</b>${range(x.start,x.end)} · ${esc(venueName(x.venue,x.site))}</div>`).join('') : '<span class="mut">Practice times not listed on the club site.</span>'}</div>
+   ${n ? `<div class="next"><span class="tag">Next</span> ${dObj(n.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})} · ${esc(n.title)}</div>`:''}
+   <div class="btns">${t.folderUrl?`<button class="btn solid" data-files="${t.code}">Practices</button>`:''}
+     ${t.sheetUrl?`<a class="btn" href="${t.sheetUrl}" target="_blank">Macrocycle</a>`:''}
+     ${t.folderUrl?`<a class="btn ghost" href="${t.folderUrl}" target="_blank">Drive folder</a>`:''}</div>
+   <div class="files" id="f-${t.code}" style="display:none"></div></div>`;
+}
+async function loadFiles(b){
+  const code=b.dataset.files, box=document.getElementById('f-'+code);
+  if(box.style.display==='block'){ box.style.display='none'; return; }
+  box.style.display='block'; box.innerHTML='<span class="mut">Loading practices…</span>';
+  try{ const plans=await call('api_teamPlans', TOKEN, code).catch(()=>[]); const f=await call('api_teamFiles', TOKEN, code);
+    if(!f.length){ box.innerHTML=plans.length?plansHtml(plans):'<span class="mut">No practice posted yet.</span>'; return; }
+    const groups=[]; f.forEach(x=>{ let g=groups[groups.length-1]; if(!g||g.week!==x.week){ g={week:x.week,files:[]}; groups.push(g); } g.files.push(x); });
+    box.innerHTML=plansHtml(plans)+groups.map((g,i)=>`<details class="wkd"><summary>${g.week?'Week '+g.week:'Other files'}${i===0&&g.week?' · latest':''} <span class="mut">(${g.files.length})</span></summary>${g.files.map(x=>`<a href="${x.url}" target="_blank">📄 ${esc(x.name)}</a>`).join('')}</details>`).join('');
+  }catch(x){ box.innerHTML=`<span class="err">${esc(x.message)}</span>`; }
+}
+
+/* ---------------- Weekly schedule ---------------- */
+function vScheduleOld(){
+  const m=mineSet(); const td=DAYS[(new Date().getDay()+6)%7];
+  if(!UI.day) UI.day=td;
+  let rows = D.schedule.filter(s => (UI.schedScope==='all'||m.has(s.code)) && (UI.site==='All'||s.site===UI.site));
+  const bar = `<div class="bar">${seg('ss',[['mine','My teams'],['all','All teams']],UI.schedScope)}
+     ${UI.schedScope==='all'?seg('site',[['All','Both sites'],['Chamblee','Chamblee'],['North','North']],UI.site):''}</div>`;
+  const col = d => { const r=rows.filter(s=>s.day===d).sort((a,b)=>a.start.localeCompare(b.start)||a.code.localeCompare(b.code));
+    return `<div class="day ${d===td?'today':''} ${d===UI.day?'show':''}"><h3>${DAYNAME[d]}${d===td?' · today':''}</h3>
+     ${r.length? r.map(s=>`<div class="ev ${s.site==='North'?'no':''}"><div class="t">${range(s.start,s.end)}</div>${s.code} · ${esc(teamBy(s.code).team.replace(/ (Chamblee|North)$/,''))}<div class="mut">${esc(venueName(s.venue,s.site))}</div></div>`).join('') : '<span class="mut">—</span>'}</div>`; };
+  $('#main').innerHTML = `<h2>Weekly practice schedule</h2>${bar}
+    ${!rows.length && UI.schedScope==='mine' ? '<div class="empty">No practices for your teams. Switch to “All teams”.</div>' : ''}
+    <div class="dtabs">${DAYS.map(d=>`<button data-d="${d}" class="${d===UI.day?'on':''}">${d}</button>`).join('')}</div>
+    <div class="days">${DAYS.map(col).join('')}</div>
+    ${venueList()}`;
+  bindSeg('ss',k=>{UI.schedScope=k; vSchedule();}); bindSeg('site',k=>{UI.site=k; vSchedule();});
+  document.querySelectorAll('.dtabs button').forEach(b=>b.onclick=()=>{UI.day=b.dataset.d; vSchedule();});
+}
+/* ---------- Master Coaching study files ---------- */
+async function vStudy(){
+  $('#main').innerHTML = `<h2>Master Coaching – Study</h2><div class="mut">Loading files…</div>`;
+  let r;
+  try { r = await call('api_studyFiles', TOKEN); }
+  catch(e){ $('#main').innerHTML = `<h2>Master Coaching – Study</h2><div class="empty">${esc(e.message||e)}</div>`; return; }
+  const F = r.files || [];
+  const icon = m => /pdf/.test(m)||/google-apps.document/.test(m) ? '📄' : /word/.test(m) ? '📝' : /presentation/.test(m) ? '📊' : /image/.test(m) ? '🖼️' : /video/.test(m) ? '🎬' : '📁';
+  const size = n => n ? (n > 1048576 ? (n/1048576).toFixed(1)+' MB' : Math.max(1,Math.round(n/1024))+' KB') : '';
+  const groups = {}; F.forEach(f => (groups[f.group||''] = groups[f.group||''] || []).push(f));
+  const row = f => `<div class="sf"><span class="si">${icon(f.mime)}</span>
+      <div class="sn"><b>${esc(f.name.replace(/\.(pdf|docx|pptx)$/i,''))}</b>
+      <small>${esc(size(f.size))}${f.updated?' · updated '+new Date(f.updated).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):''}</small></div>
+      <button class="btn solid" data-open="${f.id}">Open</button><button class="btn" data-dl="${f.id}">Download</button></div>`;
+  const body = F.length ? Object.keys(groups).sort().map(g =>
+      `${g?`<div class="site-h">${esc(g)}</div>`:''}<div class="sfl">${groups[g].map(row).join('')}</div>`).join('')
+    : `<div class="empty">No study files yet.</div>`;
+  $('#main').innerHTML = `<h2>Master Coaching – Study</h2>
+    <div class="mut" style="margin:-6px 0 14px">Study material for every M2 coach. Files open right here in the Hub.</div>
+    ${body}${r.folderUrl?`<div class="mut" style="margin-top:16px">Staff: add files to the <a href="${r.folderUrl}" target="_blank">study folder in Drive</a> and they show up here within 2 minutes.</div>`:''}`;
+  const get = async (id, btn) => {
+    const old = btn.textContent; btn.disabled = true; btn.textContent = 'Loading…';
+    try {
+      const x = await call('api_studyFile', TOKEN, id);
+      const bin = atob(x.b64), u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      return { url: URL.createObjectURL(new Blob([u], {type: x.mime})), name: x.name };
+    } catch(e){ alert(e.message||e); return null; }
+    finally { btn.disabled = false; btn.textContent = old; }
+  };
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = async () => {
+    const w = window.open('', '_blank');
+    const f = await get(b.dataset.open, b); if(!f){ if(w) w.close(); return; }
+    if (w) w.location.href = f.url; else location.href = f.url;
+  });
+  document.querySelectorAll('[data-dl]').forEach(b => b.onclick = async () => {
+    const f = await get(b.dataset.dl, b); if(!f) return;
+    const a = document.createElement('a'); a.href = f.url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+  });
+}
+
+/* ---------- feedback notifications (staff) ---------- */
+async function loadNotif(){
+  if(!D || !D.user.staff) return;
+  try{ UI.notif = await call('api_notifications', TOKEN); }catch(e){ return; }
+  const n = (UI.notif && UI.notif.count) || 0;
+  const b = document.querySelector('nav button[data-v="feedback"]');
+  if(b){ const old=b.querySelector('.nb'); if(old) old.remove(); if(n && !UI.notifMarked) b.insertAdjacentHTML('beforeend', `<span class="nb">${n>9?'9+':n}</span>`); }
+  if(n && !UI.notifToasted && VIEW!=='feedback'){ UI.notifToasted=1; toast('🔔 '+n+' new feedback'+(n>1?'s':'')+' – see the Feedback tab'); }
+  if(VIEW==='feedback') renderNotif();
+}
+function renderNotif(){
+  const box=$('#fbnew'); if(!box) return;
+  const N=UI.notif; if(!N || !N.count){ box.innerHTML=''; return; }
+  const lab=s=>s==='hub'?'sent in the Hub':(s==='sheet-update'?'macrocycle feedback updated':'macrocycle feedback');
+  box.innerHTML=`<div class="nbox"><b>🔔 New since your last visit (${N.count})</b>${N.items.map(i=>`<div class="ni">
+      <span class="tag">${esc(i.team)}${i.week?' · week '+esc(i.week):''}</span>
+      <small class="mut"> ${new Date(i.ts).toLocaleDateString('en-US',{month:'short',day:'numeric'})} · ${lab(i.src)}${i.who?' · '+esc(i.who):''}</small>
+      ${i.text?`<div>${esc(i.text)}</div>`:''}${i.url?`<a href="${i.url}" target="_blank">Open macrocycle</a>`:''}</div>`).join('')}</div>`;
+  if(!UI.notifMarked){ UI.notifMarked=1; call('api_markFeedbackSeen', TOKEN).then(()=>{ const s=document.querySelector('nav .nb'); if(s) s.remove(); }).catch(()=>{}); }
+}
+
+function vSchedule(){
+  const C = D.courts || [];
+  if(!C.length) return vScheduleOld();
+  const m = mineSet(), wk = UI.wk || 0, td = wk ? null : DAYS[(new Date().getDay()+6)%7];
+  if(!UI.day) UI.day = DAYS[(new Date().getDay()+6)%7];
+  const mon = new Date(); mon.setHours(12,0,0,0); mon.setDate(mon.getDate() - (mon.getDay()+6)%7 + 7*wk);
+  const dateOf = d => { const x = new Date(mon); x.setDate(mon.getDate() + DAYS.indexOf(d)); return x; };
+  const md = (x, o) => x.toLocaleDateString('en-US', o || {month:'short', day:'numeric'});
+  const mineOnly = UI.schedScope==='mine';
+  const sites = UI.site==='All' ? ['Chamblee','North'] : [UI.site];
+  const first = String((D.user && D.user.name) || '').split(' ')[0].toLowerCase();
+  const hasMine = s => s.courts.some(c => c.teams.some(t => m.has(t)));
+  const iCoach = s => !!first && s.coaching.some(l => l.toLowerCase().indexOf(first) >= 0);
+  const relevant = s => hasMine(s) || iCoach(s);
+  const slots = C.filter(s => sites.indexOf(s.site)>=0 && (!mineOnly || relevant(s)));
+  const endOf = s => { for(const c of s.courts) for(const t of c.teams){
+      const x = D.schedule.find(r => r.code===t && r.day===s.day && r.start===s.time); if(x && x.end) return x.end; }
+    return ''; };
+  const label = t => t.replace(/-(CH|NO)$/,'');
+  const mcOf = s => { const set = new Set(); s.coaching.forEach(l => { const p = l.split(':'); if(p.length>1) p[1].split(',').forEach(x => set.add(x.trim())); }); return set; };
+  const chip = (t, mc) => `<span class="chip ${m.has(t)?'me':''} ${mc && mc.has(label(t))?'mcx':''}" title="${esc(teamBy(t).team||t)}${mc && mc.has(label(t))?' · master coaching':''}">${esc(label(t))}</span>`;
+  const court = (c, mc) => `<div class="ct ${c.teams.some(t=>m.has(t))?'me':''}"><span class="cn">${esc(c.court)}${c.teams.length>1?' · together':''}</span>${c.teams.map(t => chip(t, mc)).join('')}</div>`;
+  const venues = s => { const by = {}, mc = mcOf(s); s.courts.forEach(c => (by[c.venue] = by[c.venue] || []).push(c));
+    return Object.keys(by).map(v => `<div class="vg"><div class="vn">${esc(v)}</div><div class="cts">${by[v].map(c => court(c, mc)).join('')}</div></div>`).join(''); };
+  const coach = s => s.coaching.length ? `<div class="mc"><span class="lb">Master coaching</span>${s.coaching.map(l =>
+      `<div class="${first && l.toLowerCase().indexOf(first)>=0?'you':''}">${esc(l)}</div>`).join('')}</div>` : '';
+  const block = s => { const e = endOf(s);
+    return `<div class="blk ${relevant(s)?'mine':''}"><div class="when"><b>${fmt12(s.time)}</b>${e?`<span>until ${fmt12(e)}</span>`:''}</div>
+      <div class="venues">${venues(s)}</div>${coach(s)}</div>`; };
+  const count = d => C.filter(s => s.day===d && sites.indexOf(s.site)>=0 && (!mineOnly || relevant(s))).length;
+  const bar = `<div class="bar">${seg('ss',[['mine','My teams'],['all','All teams']],UI.schedScope)}
+     ${seg('site',[['All','Both sites'],['Chamblee','Chamblee'],['North','North']],UI.site)}</div>`;
+  const tabs = `<div class="dt2">${DAYS.map(d => { const n = count(d);
+     return `<button data-d="${d}" class="${d===UI.day?'on':''} ${d===td?'today':''}">${d}<span class="dd">${md(dateOf(d))}</span><small>${n?n+(n>1?' slots':' slot'):'—'}</small></button>`; }).join('')}</div>`;
+  const body = sites.map(site => { const r = slots.filter(s => s.site===site && s.day===UI.day).sort((a,b)=>a.time.localeCompare(b.time));
+     if(!r.length) return UI.site==='All' ? '' : `<div class="empty">No practices at ${site} on ${DAYNAME[UI.day]}.</div>`;
+     return `<div class="site-h">${site}</div>${r.map(block).join('')}`; }).join('')
+     || `<div class="empty">${mineOnly ? 'None of your teams practice on '+DAYNAME[UI.day]+'. Switch to “All teams” to see the whole club.' : 'No practices on '+DAYNAME[UI.day]+'.'}</div>`;
+  const wkbar = `<div class="wkbar"><button data-w="${wk-1}" aria-label="Previous week">‹</button><b>Week of ${md(dateOf('Mon'))} – ${md(dateOf('Sun'))}</b><button data-w="${wk+1}" aria-label="Next week">›</button>${wk?'<button data-w="0" class="now">This week</button>':''}</div>`;
+  $('#main').innerHTML = `<h2>Weekly practice schedule</h2>${bar}${wkbar}${tabs}
+     <div class="dayh">${md(dateOf(UI.day),{weekday:'long',month:'long',day:'numeric',year:'numeric'})}${UI.day===td?' · today':''}</div>
+     <div class="legend"><span class="chip mcx">13E2</span> master coaching in this slot <span class="chip me">16E1</span> your team</div>
+     ${body}${venueList()}`;
+  bindSeg('ss',k=>{UI.schedScope=k; vSchedule();}); bindSeg('site',k=>{UI.site=k; vSchedule();});
+  document.querySelectorAll('.dt2 button').forEach(b=>b.onclick=()=>{UI.day=b.dataset.d; vSchedule();});
+  document.querySelectorAll('.wkbar button').forEach(b=>b.onclick=()=>{UI.wk=Number(b.dataset.w); vSchedule();});
+}
+function venueList(){ const v=D.venues||{}; const k=Object.keys(v); if(!k.length) return '';
+  return `<h2 style="margin-top:22px">Gyms</h2><div class="grid">${k.map(n=>`<div class="card"><b>${esc(n)}</b><div class="mut">${esc(v[n])}</div>
+   <div class="btns"><a class="btn ghost" target="_blank" href="https:\/\/maps.google.com/?q=${encodeURIComponent(n+', '+v[n])}">Map</a></div></div>`).join('')}</div>`; }
+
+/* ---------------- Calendar ---------------- */
+function vCalendar(){
+  const m=mineSet(), t0=todayStr();
+  let ev = D.calendar.filter(e => UI.calPast || (e.end||e.date) >= t0);
+  const hits = e => { const ts=e.teams==='All'?['All']:e.teams.split(/[,\s]+/).filter(Boolean);
+    if(UI.calTeam) return ts.includes('All')||ts.includes(UI.calTeam);
+    if(UI.calScope==='mine') return ts.includes('All')||ts.some(c=>m.has(c));
+    return true; };
+  ev = ev.filter(hits);
+  // junta o mesmo torneio na mesma data
+  const g = {}; ev.forEach(e=>{ const k=e.date+'|'+e.title+'|'+e.type; (g[k]=g[k]||{...e, codes:[], rows:[]}); g[k].codes.push(...(e.teams==='All'?['All']:e.teams.split(/[,\s]+/))); g[k].rows.push(e.row); });
+  const items = Object.values(g).sort((a,b)=>a.date.localeCompare(b.date));
+  const teamOpts = D.teams.map(t=>`<option value="${t.code}" ${t.code===UI.calTeam?'selected':''}>${t.code} – ${esc(t.team)}</option>`).join('');
+  let html = `<h2>Club calendar</h2><div class="bar">${seg('cs',[['mine','My teams'],['all','Whole club']],UI.calScope)}
+     <select id="ct"><option value="">Any team</option>${teamOpts}</select>
+     <label class="mut"><input type="checkbox" id="cp" style="width:auto" ${UI.calPast?'checked':''}> show past</label></div>`;
+  if(D.user.staff) html += `<details style="margin-bottom:14px"><summary class="btn solid" style="list-style:none">+ Add club event</summary>
+     <form class="box" id="ef" style="margin-top:10px"><div class="two"><input type="date" name="date" required><input type="date" name="end" title="End date (optional)"></div>
+     <input name="title" placeholder="Event name (e.g. Club meeting, Tryouts, Holiday – no practice)" required>
+     <div class="two"><select name="type"><option>Club event</option><option>Meeting</option><option>No practice</option><option>Tournament</option><option>Clinic</option></select>
+     <input name="location" placeholder="Location (optional)"></div>
+     <input name="teams" placeholder="Teams (codes separated by comma, or All)" value="All">
+     <input name="notes" placeholder="Notes (optional)"><button class="btn solid">Save event</button></form></details>`;
+  let month='';
+  if(!items.length) html+='<div class="empty">Nothing on the calendar for this filter.</div>';
+  items.forEach(e=>{ const d=dObj(e.date); const mo=d.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+    if(mo!==month){ month=mo; html+=`<div class="month">${mo}</div>`; }
+    const codes=[...new Set(e.codes)];
+    html += `<div class="row"><div class="date"><b>${d.getDate()}</b><span>${d.toLocaleDateString('en-US',{weekday:'short'})}</span></div>
+     <div style="flex:1"><div class="tag">${esc(e.type||'')}</div><b>${esc(e.title)}</b>${e.end&&e.end!==e.date?` <span class="mut">until ${dObj(e.end).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>`:''}
+     ${e.location?`<div class="mut">${esc(e.location)}</div>`:''}${e.notes?`<div class="mut">${esc(e.notes)}</div>`:''}
+     <div class="chips">${codes.map(c=>`<span class="chip ${m.has(c)?'mine':''}">${c==='All'?'All teams':c}</span>`).join('')}</div></div>
+     ${D.user.staff && e.type!=='Tournament' ? `<button class="btn ghost" data-del="${e.rows[0]}">Delete</button>`:''}</div>`; });
+  $('#main').innerHTML = html;
+  bindSeg('cs',k=>{UI.calScope=k; UI.calTeam=''; vCalendar();});
+  $('#ct').onchange=e=>{UI.calTeam=e.target.value; vCalendar();};
+  $('#cp').onchange=e=>{UI.calPast=e.target.checked; vCalendar();};
+  const f=$('#ef'); if(f) f.onsubmit=async e=>{ e.preventDefault(); const o=Object.fromEntries(new FormData(f));
+    try{ await call('api_addEvent', TOKEN, o); toast('Event saved'); await refresh(); }catch(x){ toast(x.message); } };
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{ if(!confirm('Delete this event?')) return;
+    try{ await call('api_deleteEvent', TOKEN, Number(b.dataset.del)); toast('Deleted'); await refresh(); }catch(x){ toast(x.message); } });
+}
+
+/* ---------------- Notices ---------------- */
+function vNews(){
+  let html='<h2>Notices</h2>';
+  if(D.user.staff){ const opts=['All','Chamblee','North'].concat(D.teams.map(t=>t.code));
+    html+=`<details style="margin-bottom:14px"><summary class="btn solid" style="list-style:none">+ New notice</summary>
+     <form class="box" id="nf" style="margin-top:10px"><input name="title" placeholder="Title" required>
+     <textarea name="text" placeholder="Message"></textarea>
+     <div class="two"><select name="audience">${opts.map(o=>`<option value="${o}">${o==='All'?'Everyone':o==='Chamblee'||o==='North'?o+' coaches':o+' – '+esc(teamBy(o).team)}</option>`).join('')}</select>
+     <label class="mut"><input type="checkbox" name="pinned" style="width:auto"> pin to the top</label></div>
+     <button class="btn solid">Publish</button></form></details>`; }
+  html += D.news.length ? D.news.map(n=>`<div class="news ${n.pinned?'pin':''}">${n.pinned?'<span class="tag">📌 Pinned · </span>':''}<span class="tag">${n.audience==='All'?'Everyone':esc(n.audience)}</span>
+     <h3>${esc(n.title)}</h3><div class="mut">${n.date?dObj(n.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):''} · ${esc(n.author)}</div>
+     ${n.text?`<p>${esc(n.text)}</p>`:''}${D.user.staff?`<div class="btns"><button class="btn ghost" data-nd="${n.id}">Delete</button></div>`:''}</div>`).join('')
+     : '<div class="empty">No notices yet.</div>';
+  $('#main').innerHTML=html;
+  const f=$('#nf'); if(f) f.onsubmit=async e=>{ e.preventDefault(); const o=Object.fromEntries(new FormData(f)); o.pinned=!!o.pinned;
+    try{ await call('api_postNews', TOKEN, o); toast('Notice published'); await refresh(); }catch(x){ toast(x.message); } };
+  document.querySelectorAll('[data-nd]').forEach(b=>b.onclick=async()=>{ if(!confirm('Delete this notice?')) return;
+    try{ await call('api_deleteNews', TOKEN, b.dataset.nd); toast('Deleted'); await refresh(); }catch(x){ toast(x.message); } });
+}
+
+/* ---------------- Feedback ---------------- */
+async function vFeedback(){
+  const m=mineSet(); const teams=D.user.staff?D.teams:D.teams.filter(t=>m.has(t.code));
+  $('#main').innerHTML = `<h2>Feedback</h2>
+   <p class="mut">Tell the coaching staff how the practice went: what worked, what was too hard or too easy, what you need.</p>
+   <form class="box" id="ff"><div class="two"><select name="team"><option value="">General (no team)</option>${teams.map(t=>`<option value="${t.code}">${t.code} – ${esc(t.team)}</option>`).join('')}</select>
+   <input name="week" type="number" min="1" max="40" placeholder="Week # (optional)"></div>
+   <textarea name="text" placeholder="Your feedback" required></textarea><button class="btn solid">Send feedback</button></form>
+   <div id="fbnew"></div><h2>${D.user.staff?'All feedback':'Your feedback'}</h2><div id="fl" class="load">Loading…</div>`;
+  if(teams.length===1) $('#ff [name=team]').value=teams[0].code;
+  $('#ff').onsubmit=async e=>{ e.preventDefault(); const o=Object.fromEntries(new FormData(e.target));
+    try{ await call('api_sendFeedback', TOKEN, o); toast('Thanks! Feedback sent.'); e.target.reset(); listFb(); }catch(x){ toast(x.message); } };
+  listFb(); renderNotif();
+}
+async function listFb(){
+  const box=$('#fl'); try{ UI.fbData = await call('api_feedback', TOKEN); renderFb(); }
+  catch(x){ box.innerHTML=`<span class="err">${esc(x.message)}</span>`; }
+}
+function renderFb(){
+  const box=$('#fl'), all=UI.fbData||[], F=UI.fb=UI.fb||{team:'',coach:'',week:'',from:'',to:'',status:'all',src:'all',q:''};
+  box.className='';
+  if(!all.length){ box.innerHTML='<div class="empty">No feedback yet.</div>'; return; }
+  const uniq=a=>[...new Set(a.filter(v=>v!==''&&v!=null).map(String))];
+  const teams=uniq(all.map(x=>x.team||'General')).sort();
+  const coaches=uniq(all.map(x=>x.name||x.email)).sort((a,b)=>a.localeCompare(b));
+  const weeks=uniq(all.map(x=>x.week)).sort((a,b)=>(+a)-(+b));
+  const opt=(v,l,cur)=>`<option value="${esc(v)}" ${String(cur)===String(v)?'selected':''}>${esc(l)}</option>`;
+  const q=F.q.trim().toLowerCase();
+  const rows=all.filter(x=>(!F.team||(x.team||'General')===F.team)&&(!F.coach||(x.name||x.email)===F.coach)&&(!F.week||String(x.week)===F.week)
+    &&(!F.from||(x.date&&x.date>=F.from))&&(!F.to||(x.date&&x.date<=F.to))
+    &&(F.src==='all'||(x.src||'hub')===F.src)&&(F.status==='all'||(x.src!=='sheet'&&(F.status==='open'?!x.reply:!!x.reply)))
+    &&(!q||[x.text,x.reply,x.name,x.team].join(' ').toLowerCase().indexOf(q)>=0));
+  const active=F.team||F.coach||F.week||F.from||F.to||F.status!=='all'||F.src!=='all'||q;
+  box.innerHTML=`<div class="fbf">
+      <select data-f="team"><option value="">All teams</option>${teams.map(t=>opt(t,t,F.team)).join('')}</select>
+      ${D.user.staff?`<select data-f="coach"><option value="">All coaches</option>${coaches.map(c=>opt(c,c,F.coach)).join('')}</select>`:''}
+      <select data-f="week"><option value="">All weeks</option>${weeks.map(w=>opt(w,'Week '+w,F.week)).join('')}</select>
+      <label class="mut">From <input type="date" data-f="from" value="${esc(F.from)}"></label>
+      <label class="mut">To <input type="date" data-f="to" value="${esc(F.to)}"></label>
+      <input type="search" data-f="q" placeholder="Search words" value="${esc(F.q)}">
+    </div>
+    <div class="fbf2">${seg('fbsrc',[['all','All sources'],['hub','Hub'],['sheet','Macrocycle sheet']],F.src)}${seg('fbs',[['all','All'],['open','Waiting reply'],['done','Replied']],F.status)}
+      <span class="mut">${rows.length} of ${all.length} feedback${all.length>1?'s':''}</span>
+      ${active?'<button class="btn" id="fbclr" type="button">Clear filters</button>':''}</div>
+    <div id="fbl">${rows.length?rows.map(x=>`<div class="news"><span class="tag">${esc(x.team||'General')}${x.week?' · week '+esc(x.week):''}</span>
+      <div class="mut">${x.date?dObj(x.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):''}${D.user.staff?' · '+esc(x.name||x.email):''}${x.src==='sheet'?' · from the macrocycle sheet':(x.reply?'':' · <b>waiting reply</b>')}</div>
+      <p style="white-space:pre-line">${esc(x.text)}</p>${x.url?`<a href="${x.url}" target="_blank">Open macrocycle</a>`:''}${x.reply?`<div class="reply"><b>${esc(x.replyBy)}:</b> ${esc(x.reply)}</div>`:''}
+      ${D.user.staff&&x.src!=='sheet'?`<form class="btns" data-r="${x.id}"><input name="r" placeholder="${x.reply?'Edit reply':'Reply'}" style="flex:1;min-width:180px"><button class="btn">Reply</button></form>`:''}</div>`).join('')
+      :'<div class="empty">No feedback matches these filters.</div>'}</div>`;
+  box.querySelectorAll('[data-f]').forEach(el=>{
+    const k=el.dataset.f;
+    if(k==='q') el.oninput=()=>{ F.q=el.value; clearTimeout(UI.fbT); UI.fbT=setTimeout(()=>{ renderFb(); const s=$('#fl [data-f=q]'); if(s){ s.focus(); s.setSelectionRange(s.value.length,s.value.length); } },250); };
+    else el.onchange=()=>{ F[k]=el.value; renderFb(); };
+  });
+  bindSeg('fbs',k=>{ F.status=k; renderFb(); }); bindSeg('fbsrc',k=>{ F.src=k; renderFb(); });
+  const clr=$('#fbclr'); if(clr) clr.onclick=()=>{ UI.fb=null; renderFb(); };
+  box.querySelectorAll('[data-r]').forEach(fm=>fm.onsubmit=async e=>{ e.preventDefault();
+    try{ await call('api_replyFeedback', TOKEN, fm.dataset.r, fm.r.value); toast('Reply saved'); listFb(); }catch(x){ toast(x.message); } });
+}
+
+/* ---------------- Staff ---------------- */
+async function vStaff(){
+  let html=`<h2>Staff tools</h2><div class="card"><b>Club website sync</b>
+    <p class="mut">Reads practice times and tournaments from m2volleyballclub.com and updates the schedule and calendar. Club events added here are kept.</p>
+    <button class="btn solid" id="sync">Update from website</button> <span id="sr" class="mut"></span></div>`;
+  if(D.user.owner) html+=`<h2 style="margin-top:22px">Permissions</h2>
+    <p class="mut">Owners: everything. Coaching staff: edit practices, notices, calendar, reply feedback. Coaches: view only (their teams). Coaches listed on the Teams tab can sign in automatically.</p>
+    <div id="pl" class="load">Loading…</div>
+    <form class="box" id="pf" style="margin-top:10px"><div class="two"><input name="email" type="email" placeholder="email" required><input name="name" placeholder="Name"></div>
+    <select name="role"><option value="editor">Coaching staff (edit)</option><option value="owner">Owner (full)</option><option value="coach">Coach (view)</option></select>
+    <button class="btn solid">Add / update</button></form>`;
+  $('#main').innerHTML=html;
+  $('#sync').onclick=async e=>{ e.target.disabled=true; $('#sr').textContent='Reading the website…';
+    try{ const r=await call('api_syncSite', TOKEN); $('#sr').textContent='Done: '+r; await refresh(true); }catch(x){ $('#sr').textContent=x.message; } e.target.disabled=false; };
+  if(D.user.owner){ loadPerms();
+    $('#pf').onsubmit=async e=>{ e.preventDefault(); const o=Object.fromEntries(new FormData(e.target));
+      try{ await call('api_setPermission', TOKEN, o.email, o.name, o.role); toast('Saved'); e.target.reset(); loadPerms(); }catch(x){ toast(x.message); } }; }
+}
+async function loadPerms(){
+  const box=$('#pl'); try{ const p=await call('api_permissions', TOKEN); box.className='';
+    const lab={owner:'Owner',editor:'Coaching staff',coach:'Coach'};
+    box.innerHTML=`<table><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr>${p.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.email)}</td><td>${lab[x.role]||x.role}</td>
+      <td>${x.email===D.user.email?'':`<button class="btn ghost" data-pr="${esc(x.email)}">Remove</button>`}</td></tr>`).join('')}</table>`;
+    document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=async()=>{ if(!confirm('Remove '+b.dataset.pr+'?')) return;
+      try{ await call('api_setPermission', TOKEN, b.dataset.pr, '', 'remove'); loadPerms(); }catch(x){ toast(x.message); } });
+  }catch(x){ box.innerHTML=`<span class="err">${esc(x.message)}</span>`; }
+}
+
+async function refresh(stay){ const v=VIEW; try{ D=await call('api_bootstrap', TOKEN); }catch(x){ toast(x.message); return; } if(!stay) show(v); else if(v!=='staff') show(v); }
+
+/* ---------------- start ---------------- */
+TOKEN = store('m2token');
+if(TOKEN) boot(); else showLogin();
+</script>
+<script>
+/* M2 Planner -> Coaches Hub: published practice plans for a team (inside the "Practices" panel). */
+(function(){
+  var st = document.createElement('style');
+  st.textContent = '.plh{font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#e6007e;margin:10px 0 6px}' +
+    '.pls{text-align:left;border:1px solid #e2e2e6;border-radius:12px;margin:0 0 8px;background:#fff}.pls>summary{cursor:pointer;padding:10px 12px;font-weight:800;list-style:none}' +
+    '.pls>summary::-webkit-details-marker{display:none}.pls>summary small{display:block;font-weight:600;color:#6b6b73;font-size:12px;margin-top:2px}' +
+    '.plb{padding:0 12px 12px}.plx{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;border-top:1px solid #eee;padding:10px 0}' +
+    '.plx svg{width:110px;height:auto;display:block;border-radius:6px;background:#dfe7ee}.plx .plck{font-weight:900;color:#e6007e;font-size:13px}' +
+    '.plx .pllb{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#888;margin-top:6px}.plx ol,.plx ul{margin:2px 0 2px 18px;padding:0}' +
+    '.plx .plbig{display:none}.plx.open .plbig{display:block}.plx .plmore{font-size:12px;font-weight:800;color:#e6007e;cursor:pointer;margin-top:4px;display:inline-block}' +
+    '.pnb{border-radius:10px;padding:8px 12px;margin:6px 0;font-weight:600}.pnb b:first-child{display:block;font-weight:900}.pnb.pink{background:#e6007e;color:#fff}' +
+    '.pnb.orange{background:#fff1dc;border:2px solid #f0a35e;color:#7a3a0e}.pnb.purple{background:#efe7ff;border:2px solid #8b5cf6;color:#3b1d80}' +
+    '.pnb.blue{background:#e6f1ff;border:2px solid #4c8dff;color:#123c7a}.pnb.gray{background:#f1f1f4;border:1px solid #e2e2e6;color:#333}' +
+    '.pnh{color:#e6007e;font-weight:900;font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin:10px 0 4px}.pnp{margin:4px 0}.pnul{margin:4px 0 4px 18px;padding:0}' +
+    '@media (max-width:520px){.plx{grid-template-columns:84px minmax(0,1fr)}.plx svg{width:84px}}';
+  document.head.appendChild(st);
+
+  function e(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function L(s){ return String(s || '').split('\n').map(function(x){ return x.trim(); }).filter(Boolean); }
+  function mins(t){ var p = String(t || '0:0').split(':'); return (+p[0]) * 60 + (+p[1] || 0); }
+  function hm(m){ var h = Math.floor(m / 60) % 24, mm = m % 60; return (h % 12 || 12) + ':' + String(mm).padStart(2, '0') + (h >= 12 ? ' pm' : ' am'); }
+  var COL = { A: '#e6007e', B: '#1b2a6b', N: '#6b7280' };
+  function arrow(a){ var x1 = a.x1, y1 = a.y1, x2 = a.x2, y2 = a.y2, b = +a.bend || 0;
+    if (!b) return { d: 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2, tx: x2 - x1, ty: y2 - y1 };
+    var mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, n = Math.sqrt(dx * dx + dy * dy) || 1, cx = mx - dy / n * b, cy = my + dx / n * b;
+    return { d: 'M' + x1 + ' ' + y1 + ' Q' + cx + ' ' + cy + ' ' + x2 + ' ' + y2, tx: x2 - cx, ty: y2 - cy }; }
+  function head(x, y, tx, ty, s, f){ var n = Math.sqrt(tx * tx + ty * ty) || 1, ux = tx / n, uy = ty / n, px = -uy, py = ux, bx = x - ux * s, by = y - uy * s;
+    return '<polygon points="' + x + ',' + y + ' ' + (bx + px * s * .55) + ',' + (by + py * s * .55) + ' ' + (bx - px * s * .55) + ',' + (by - py * s * .55) + '" fill="' + f + '"/>'; }
+  function item(it){ var T = function(x, y){ return ' transform="translate(' + x + ' ' + y + ')"'; };
+    switch (it.t) {
+      case 'p': var l = e(it.l || ''); return '<g' + T(it.x, it.y) + '><circle r="42" fill="' + (COL[it.c] || COL.A) + '" stroke="#fff" stroke-width="7"/>' + (l ? '<text y="15" text-anchor="middle" font-size="' + (l.length > 2 ? 30 : 40) + '" font-weight="900" fill="#fff" font-family="Arial">' + l + '</text>' : '') + '</g>';
+      case 'c': return '<g' + T(it.x, it.y) + '><rect x="-42" y="-42" width="84" height="84" rx="14" fill="#151515" stroke="#fff" stroke-width="6"/><text y="15" text-anchor="middle" font-size="44" font-weight="900" fill="#fff" font-family="Arial">' + e(it.l || 'C') + '</text></g>';
+      case 'b': return '<g' + T(it.x, it.y) + '><circle r="24" fill="#ffd43b" stroke="#151515" stroke-width="5"/></g>';
+      case 'k': return '<g' + T(it.x, it.y) + '><polygon points="0,-34 30,26 -30,26" fill="#ff7a1a" stroke="#7a3a0e" stroke-width="4"/></g>';
+      case 'x': return '<g' + T(it.x, it.y) + '><rect x="-70" y="-45" width="140" height="90" rx="8" fill="#a1887f" stroke="#4e342e" stroke-width="6"/></g>';
+      case 'g': return '<g' + T(it.x, it.y) + '><circle r="60" fill="rgba(230,0,126,.12)" stroke="#e6007e" stroke-width="8" stroke-dasharray="18 12"/><circle r="12" fill="#e6007e"/></g>';
+      case 'z': return '<rect x="' + Math.min(it.x, it.x + it.w) + '" y="' + Math.min(it.y, it.y + it.h) + '" width="' + Math.abs(it.w) + '" height="' + Math.abs(it.h) + '" fill="rgba(230,0,126,.13)" stroke="#e6007e" stroke-width="6" stroke-dasharray="20 14" rx="10"/>';
+      case 't': return '<text x="' + it.x + '" y="' + it.y + '" text-anchor="middle" font-size="' + (it.s || 56) + '" font-weight="900" fill="#151515" stroke="#fff" stroke-width="10" paint-order="stroke" font-family="Arial">' + e(it.l || '') + '</text>';
+      case 'a': var s = { move: ['#151515', 9, ''], ball: ['#151515', 7, '26 18'], hit: ['#e6007e', 12, ''], run: ['#1b2a6b', 9, '4 16'] }[it.s || 'move'] || ['#151515', 9, ''], p = arrow(it);
+        return '<path d="' + p.d + '" stroke="' + s[0] + '" stroke-width="' + s[1] + '" fill="none" stroke-linecap="round"' + (s[2] ? ' stroke-dasharray="' + s[2] + '"' : '') + '/>' + head(it.x2, it.y2, p.tx, p.ty, s[1] * 4.2, s[0]);
+    } return ''; }
+  function svg(dr){ var d; try { d = typeof dr === 'object' ? dr : JSON.parse(dr || '{}'); } catch (x) { d = {}; }
+    var its = d.items || [], lay = function(t){ return t === 'z' ? 0 : (t === 'a' ? 1 : 2); };
+    var vb = d.v === 'half' ? '0 940 1100 1060' : (d.v === 'halftop' ? '0 0 1100 1060' : '0 0 1100 2000');
+    return '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg"><rect width="1100" height="2000" fill="#dfe7ee"/><rect x="100" y="100" width="900" height="1800" fill="#f2c79b"/><rect x="100" y="700" width="900" height="600" fill="#eab585"/>' +
+      '<g stroke="#fff" stroke-width="10" fill="none"><rect x="100" y="100" width="900" height="1800"/><path d="M100 700 H1000 M100 1300 H1000"/></g><path d="M40 1000 H1060" stroke="#151515" stroke-width="14"/>' +
+      its.slice().sort(function(a, b){ return lay(a.t) - lay(b.t); }).map(item).join('') + '</svg>'; }
+  function inl(s){ return e(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+  function notes(src){ var out = [], list = null, para = [];
+    function fl(){ if (para.length) { out.push('<p class="pnp">' + para.join('<br>') + '</p>'); para = []; } if (list) { out.push('<ul class="pnul">' + list.join('') + '</ul>'); list = null; } }
+    String(src || '').split('\n').forEach(function(r){ var l = r.replace(/\s+$/, ''), m;
+      if (!l.trim()) { fl(); return; }
+      if ((m = l.match(/^!(pink|orange|purple|blue|gray)\s+(.*)$/))) { fl(); var p = m[2].split(' | '); out.push('<div class="pnb ' + m[1] + '">' + (p.length > 1 ? '<b>' + inl(p[0]) + '</b>' + inl(p.slice(1).join(' | ')) : inl(p[0])) + '</div>'); return; }
+      if ((m = l.match(/^##\s+(.*)$/))) { fl(); out.push('<div class="pnh">' + inl(m[1]) + '</div>'); return; }
+      if ((m = l.match(/^-\s+(.*)$/))) { if (para.length) { out.push('<p class="pnp">' + para.join('<br>') + '</p>'); para = []; } list = list || []; list.push('<li>' + inl(m[1]) + '</li>'); return; }
+      if (list) { out.push('<ul class="pnul">' + list.join('') + '</ul>'); list = null; } para.push(inl(l)); });
+    fl(); return out.join(''); }
+  function sec(lab, v, kind){ var a = L(v); if (!a.length) return '';
+    if (kind === 'ol') return '<div class="pllb">' + lab + '</div><ol>' + a.map(function(x){ return '<li>' + e(x) + '</li>'; }).join('') + '</ol>';
+    if (kind === 'ul') return '<div class="pllb">' + lab + '</div><ul>' + a.map(function(x){ return '<li>' + e(x) + '</li>'; }).join('') + '</ul>';
+    return '<div class="pllb">' + lab + '</div><div>' + a.map(e).join('<br>') + '</div>'; }
+  window.plansHtml = function(P){
+    if (!P || !P.length) return '';
+    return '<div class="plh">Practice plans</div>' + P.map(function(s, i){
+      var t0 = mins(s.start), tt = t0, strip = (s.items || []).map(function(it){ var a = tt; tt += (+it.minutes || 0); var x = it.ex || {}, c = String(x.cat || ''), k = /^WU/.test(c) ? 'background:#e5e7eb;color:#151515' : (/^GAME/.test(c) ? 'background:#e6007e;color:#fff' : 'background:#fde6f2;color:#151515');
+        return '<span style="' + k + ';display:inline-block;border-radius:8px;padding:3px 8px;margin:2px 4px 2px 0;font-weight:800;font-size:12px">' + hm(a) + '-' + hm(tt) + ' · ' + e(String(x.name || '').split(':')[0].slice(0, 28)) + '</span>'; }).join('');
+      var t = mins(s.start), d = s.date ? new Date(String(s.date).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+      var blocks = (s.items || []).map(function(it){
+        var a = t; t += (+it.minutes || 0); var x = it.ex || {};
+        return '<div class="plx"><div>' + svg(x.drawing) + '</div><div><div class="plck">' + hm(a) + ' - ' + hm(t) + ' · ' + e(it.minutes) + ' min</div><b>' + e(x.name || '') + '</b>' +
+          (it.remark ? '<div><i>' + e(it.remark) + '</i></div>' : '') + (x.objective ? '<div>' + e(x.objective) + '</div>' : '') +
+          '<span class="plmore" onclick="this.parentNode.parentNode.classList.toggle(\'open\')">Details</span><div class="plbig">' +
+          sec('Setup', x.setup) + sec('How it works', x.steps, 'ol') + sec('Coaching cues', x.cues, 'ul') + sec('Make it easier', x.easier) + sec('Make it harder', x.harder) +
+          sec('Scoring / success goal', x.scoring) + sec('Level adjustments', x.levels, 'ul') + sec('Notes', x.notes) + '</div></div></div>';
+      }).join('');
+      return '<details class="pls"' + (i === 0 ? ' open' : '') + '><summary>' + e(s.title) + '<small>' + e(d) + (s.start ? ' · ' + hm(mins(s.start)) : '') + (s.tType ? ' · ' + e(s.tType) : '') + (s.week ? ' · ' + e(s.week) : '') + '</small></summary>' +
+        '<div class="plb">' + (s.focus ? '<p><b>Focus:</b> ' + e(s.focus) + '</p>' : '') + notes(s.notes) + (strip ? '<div class="pnh">Clock times</div><div style="margin-bottom:6px">' + strip + '</div>' : '') + blocks + '</div></details>';
+    }).join('') + '<div class="plh">Files</div>';
+  };
+})();
+/* Practices opens its own full screen (not inside the team card). */
+(function(){
+  var st = document.createElement('style');
+  st.textContent = '#plov{position:fixed;inset:0;z-index:300;background:#f6f6f8;overflow:auto;display:none;text-align:left}' +
+    '.plovh{position:sticky;top:0;z-index:2;background:#fff;border-bottom:3px solid #e6007e;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}' +
+    '.plovh .bk{border:1px solid #fde6f2;background:#fde6f2;color:#e6007e;font-weight:800;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px}' +
+    '.plovh .tt{font-weight:900;font-size:16px}.plovh .tt small{display:block;font-weight:600;color:#6b6b73;font-size:12px}' +
+    '.plovt{display:flex;gap:6px;margin-left:auto}.plovt button{border:0;background:#f1f1f4;color:#151515;font-weight:800;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:13px}' +
+    '.plpick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid #e2e2e6;border-radius:14px;padding:14px 16px;margin:0 0 10px;cursor:pointer;font:inherit;color:#151515}' +
+    '.plpick:hover{border-color:#e6007e}.plpick span{flex:1;min-width:0}.plpick b{display:block;font-size:17px;font-weight:900}.plpick small{display:block;color:#6b6b73;font-weight:600;margin-top:3px;font-size:13px}.plpick i{font-style:normal;font-weight:800;color:#e6007e;white-space:nowrap}' +
+    '.bk2{border:0;background:none;color:#e6007e;font-weight:800;cursor:pointer;padding:0 0 10px;font:inherit;font-weight:800}' +
+    '.plovt button.on{background:#151515;color:#fff}.plovb{max-width:860px;margin:0 auto;padding:14px 16px 60px}' +
+    '.plovb .wkd{background:#fff;border:1px solid #e2e2e6;border-radius:12px;padding:8px 12px;margin-bottom:8px}.plovb .wkd a{display:block;padding:4px 0}' +
+    '@media (max-width:560px){.plovt{margin-left:0;width:100%}}';
+  document.head.appendChild(st);
+  function e(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function hm12(t){ var p = String(t || '0:0').split(':'), h = +p[0], m = +p[1] || 0; return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h >= 12 ? ' pm' : ' am'); }
+  function close(){ var ov = document.getElementById('plov'); if (ov) ov.style.display = 'none'; document.documentElement.style.overflow = ''; document.body.style.overflow = ''; }
+  function filesHtml(f){
+    if (!f || !f.length) return '<p class="mut">No files posted yet.</p>';
+    var groups = []; f.forEach(function(x){ var g = groups[groups.length - 1]; if (!g || g.week !== x.week) { g = { week: x.week, files: [] }; groups.push(g); } g.files.push(x); });
+    return groups.map(function(g, i){ return '<details class="wkd"' + (i === 0 ? ' open' : '') + '><summary>' + (g.week ? 'Week ' + g.week : 'Other files') + ' <span class="mut">(' + g.files.length + ')</span></summary>' + g.files.map(function(x){ return '<a href="' + e(x.url) + '" target="_blank">📄 ' + e(x.name) + '</a>'; }).join('') + '</details>'; }).join('');
+  }
+  window.loadFiles = async function(b){
+    var code = b.dataset.files, t = ((typeof D !== 'undefined' && D && D.teams) || []).filter(function(x){ return x.code === code; })[0] || {};
+    var ov = document.getElementById('plov');
+    if (!ov) { ov = document.createElement('div'); ov.id = 'plov'; document.body.appendChild(ov); }
+    ov.innerHTML = '<div class="plovh"><button class="bk" type="button" id="plovX">← Back to my teams</button><div class="tt">' + e(code) + ' · Practices<small>' + e(t.team || '') + '</small></div>' +
+      '<div class="plovt"><button type="button" data-pt="plans" class="on">Practice plans</button><button type="button" data-pt="files">Files</button></div></div><div class="plovb" id="plovb"><p class="mut">Loading practices…</p></div>';
+    ov.style.display = 'block'; ov.scrollTop = 0; document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
+    document.getElementById('plovX').onclick = close;
+    var res = await Promise.all([call('api_teamPlans', TOKEN, code).catch(function(){ return []; }), call('api_teamFiles', TOKEN, code).catch(function(){ return []; })]);
+    var P = res[0] || [], F = res[1] || [];
+    function dl(x, o){ return x ? new Date(String(x).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', o) : ''; }
+    var today = new Date().toISOString().slice(0, 10), showAll = false;
+    var W = {}; P.forEach(function(s, i){ var k = s.week || 'Other'; var w = W[k] || (W[k] = { k: k, items: [], min: s.date, max: s.date }); w.items.push(i); if (s.date < w.min) w.min = s.date; if (s.date > w.max) w.max = s.date; });
+    var weeks = Object.keys(W).map(function(k){ return W[k]; }).sort(function(a, b){ return String(b.min).localeCompare(String(a.min)); });
+    function wLabel(w){ var n = String(w.k).replace(/^W0?/, ''); return /^\d+$/.test(n) ? 'Week ' + n : w.k; }
+    function show(tab){
+      [].forEach.call(ov.querySelectorAll('[data-pt]'), function(x){ x.classList.toggle('on', x.getAttribute('data-pt') === tab); });
+      var box = document.getElementById('plovb');
+      if (tab === 'files') box.innerHTML = filesHtml(F);
+      else if (!P.length) box.innerHTML = '<p class="mut">No practice plan published for this team yet. Check the Files tab.</p>';
+      else {
+        var L = showAll ? weeks : weeks.slice(0, 4);
+        box.innerHTML = '<p class="mut" style="margin:0 0 10px">Which week do you want to open?</p>' + L.map(function(w){
+          var now = today >= String(w.min).slice(0, 10) && today <= String(w.max).slice(0, 10);
+          return '<button type="button" class="plpick" data-wk="' + e(w.k) + '"><span><b>' + e(wLabel(w)) + (now ? ' <em style="font-style:normal;font-size:11px;background:#e6007e;color:#fff;border-radius:999px;padding:2px 8px;vertical-align:middle">THIS WEEK</em>' : '') + '</b><small>' + e(dl(w.min, { month: 'short', day: 'numeric' })) + (w.max !== w.min ? ' – ' + e(dl(w.max, { month: 'short', day: 'numeric' })) : '') + ' · ' + w.items.length + ' practice' + (w.items.length > 1 ? 's' : '') + '</small></span><i>Open ›</i></button>';
+        }).join('') + (!showAll && weeks.length > 4 ? '<button type="button" class="bk2" id="plovMore" style="padding-top:4px">Show older weeks (' + (weeks.length - 4) + ' more)</button>' : '');
+        [].forEach.call(box.querySelectorAll('[data-wk]'), function(x){ x.onclick = function(){ openWeek(W[x.getAttribute('data-wk')]); }; });
+        var mo = document.getElementById('plovMore'); if (mo) mo.onclick = function(){ showAll = true; show('plans'); };
+      }
+      ov.scrollTop = 0;
+    }
+    function openWeek(w){
+      var box = document.getElementById('plovb');
+      box.innerHTML = '<button type="button" class="bk2" id="plovW">← All weeks</button><p class="mut" style="margin:0 0 10px"><b style="color:#151515">' + e(wLabel(w)) + '</b> · Which practice do you want to open?</p>' + w.items.slice().sort(function(a, b){ return String(P[a].date + P[a].start).localeCompare(String(P[b].date + P[b].start)); }).map(function(i){
+        var s = P[i];
+        return '<button type="button" class="plpick" data-pi="' + i + '"><span><b>' + e(dl(s.date, { weekday: 'long', month: 'short', day: 'numeric' })) + (s.start ? ' · ' + hm12(s.start) : '') + '</b><small>' + e(s.title) + (s.tType ? ' · ' + e(s.tType) : '') + '</small></span><i>Open ›</i></button>';
+      }).join('');
+      document.getElementById('plovW').onclick = function(){ show('plans'); };
+      [].forEach.call(box.querySelectorAll('[data-pi]'), function(x){ x.onclick = function(){ openPlan(+x.getAttribute('data-pi'), w); }; });
+      ov.scrollTop = 0;
+    }
+    function openPlan(i, w){
+      var box = document.getElementById('plovb');
+      box.innerHTML = '<button type="button" class="bk2" id="plovL">← ' + e(wLabel(w)) + '</button>' + plansHtml([P[i]]).replace('<div class="plh">Practice plans</div>', '').replace('<div class="plh">Files</div>', '');
+      document.getElementById('plovL').onclick = function(){ openWeek(w); };
+      ov.scrollTop = 0;
+    }
+    [].forEach.call(ov.querySelectorAll('[data-pt]'), function(x){ x.onclick = function(){ show(x.getAttribute('data-pt')); }; });
+    show(P.length ? 'plans' : 'files');
+  };
+  document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape') close(); });
+})();
+</script>
+</body>
+</html>

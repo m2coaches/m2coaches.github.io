@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M2 Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--m:#e6007e;--mt:#fde6f2;--ink:#151515;--mut:#6b6b73;--line:#e2e2e6;--bg:#f4f4f7;--card:#fff;--navy:#1b2a6b;--ok:#1f8a5b;--okt:#e1f4ea;--warn:#b86a00;--warnt:#fff1dc}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.45 Montserrat,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--m)}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;background:#fff;border-bottom:3px solid var(--m);padding:10px 18px}
+.top img{height:34px}
+.top h1{margin:0;font-size:18px;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+.tabs{display:flex;gap:4px;margin-left:12px}
+.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-weight:800;color:var(--mut)}
+.tabs button.on{background:var(--ink);color:#fff}
+.back{font-size:13px;font-weight:800;color:var(--m);text-decoration:none;border:1px solid var(--mt);background:var(--mt);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.back:hover{border-color:var(--m)}
+.who{margin-left:auto;font-size:12px;color:var(--mut);font-weight:700}
+main{padding:16px 18px 60px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:700}
+.btn:hover{border-color:#c9c9cf}
+.btn.pri{background:var(--m);border-color:var(--m);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.sm{padding:4px 8px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 9px;min-width:0}
+textarea{width:100%;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+label.f input,label.f select,label.f textarea{font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink)}
+.pill{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:999px;background:var(--bg);color:var(--mut)}
+.pill.draft{background:#eef0f4;color:#4b5563}.pill.review{background:var(--warnt);color:var(--warn)}.pill.published{background:var(--okt);color:var(--ok)}
+.pill.approved{background:var(--okt);color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.muted{color:var(--mut)}
+.small{font-size:12px}
+h2{font-size:16px;font-weight:900;margin:0}
+h3{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0}
+
+/* sessions */
+.ses{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
+.slist{display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 140px);overflow:auto;padding-right:4px}
+.sitem{padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.sitem.on{border-color:var(--m);box-shadow:0 0 0 3px var(--mt)}
+.sitem b{font-size:13px;line-height:1.25}
+.editor{padding:16px;display:flex;flex-direction:column;gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.items{width:100%;border-collapse:separate;border-spacing:0 6px}
+.items td{background:#fafafb;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:middle}
+.items td:first-child{border-left:1px solid var(--line);border-radius:10px 0 0 10px}
+.items td:last-child{border-right:1px solid var(--line);border-radius:0 10px 10px 0;white-space:nowrap}
+.clock{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.clock.wu{color:#4b5563}.clock.dr{color:var(--m)}.clock.gm{color:#fff;background:var(--m);border-radius:6px;padding:2px 6px}
+.thumb{width:44px;height:80px;border-radius:6px;overflow:hidden;background:#dfe7ee;flex:none}
+.thumb svg{width:100%;height:100%;display:block}
+.exn{display:flex;gap:10px;align-items:center;min-width:0;cursor:pointer;border-radius:10px}
+.exn:hover b{color:var(--m);text-decoration:underline}
+.exv{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:18px;align-items:start}
+.exv svg{width:100%;height:auto}
+.exv .lab{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#777;margin-top:10px}
+.exv ol,.exv ul{margin:4px 0;padding-left:20px}
+@media (max-width:760px){.exv{grid-template-columns:1fr}}
+.exn div{min-width:0}
+.exn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.items input[type=number]{width:64px}
+.items input.rm{width:100%}
+.notesw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.preview{border:1px dashed var(--line);border-radius:10px;padding:10px;max-height:420px;overflow:auto;background:#fff}
+.stbar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);margin:0 -16px -16px;padding:12px 16px;border-radius:0 0 14px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.comments{display:flex;flex-direction:column;gap:8px}
+.cm{background:#fafafb;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.cm.res{opacity:.5}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+
+/* notes markup */
+.nb{border-radius:12px;padding:10px 14px;margin:8px 0;font-weight:600}
+.nb b:first-child{display:block;font-weight:900;letter-spacing:.02em}
+.nb.pink{background:var(--m);color:#fff}.nb.pink b:first-child{font-size:16px}
+.nb.orange{background:#fff1dc;border:2px solid #f0a35e;color:#7a3a0e}
+.nb.purple{background:#efe7ff;border:2px solid #8b5cf6;color:#3b1d80}
+.nb.blue{background:#e6f1ff;border:2px solid #4c8dff;color:#123c7a}
+.nb.gray{background:#f1f1f4;border:1px solid var(--line);color:#333}
+.nh{color:var(--m);font-weight:900;font-size:14px;letter-spacing:.04em;text-transform:uppercase;margin:12px 0 4px}
+.np{margin:6px 0}
+.nul{margin:4px 0 4px 18px;padding:0}
+
+/* exercises */
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.ex{cursor:pointer;overflow:hidden;display:flex;flex-direction:column}
+.ex .pic{background:#dfe7ee;height:170px;display:flex;justify-content:center}
+.ex .pic svg{height:100%;width:auto}
+.ex .meta{padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.ex .code{font-size:11px;font-weight:900;color:var(--m);letter-spacing:.06em}
+.ex b{line-height:1.25}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(15,15,25,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px;overflow:auto}
+.sheet{background:#fff;border-radius:16px;width:min(1280px,100%);padding:16px;display:flex;flex-direction:column;gap:12px}
+.exedit{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:16px;align-items:start}
+.fields{display:flex;flex-direction:column;gap:10px}
+
+/* court editor */
+.ce{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px}
+.tools{display:flex;flex-direction:column;gap:4px}
+.tools button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 7px;font-size:12px;font-weight:700;text-align:left}
+.tools button.on{border-color:var(--m);background:var(--mt)}
+.tools i{display:inline-block;width:18px;height:18px;flex:none}
+.tools i svg{width:100%;height:100%}
+.tools hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.canvas{background:#dfe7ee;border-radius:12px;overflow:hidden;touch-action:none;user-select:none}
+.canvas svg{display:block;width:100%;height:auto;max-height:72vh}
+.prop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:38px;padding:6px 0}
+.sel{outline:none}
+
+/* picker */
+.pick{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}
+.pk{display:flex;gap:10px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.pk:hover{border-color:var(--m)}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;padding:10px 16px;border-radius:12px;z-index:90;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.err{background:#b42318}
+#print{display:none}
+@media (max-width:900px){.ses{grid-template-columns:1fr}.slist{max-height:none}.exedit{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.notesw{grid-template-columns:1fr}}
+
+/* print */
+@media print{
+  @page{size:letter;margin:12mm}
+  body{background:#fff}
+  #app,.top,.toast,.modal{display:none!important}
+  #print{display:block}
+  .pex{break-inside:avoid;page-break-inside:avoid;border:1px solid #ddd;border-radius:10px;padding:10px;margin:0 0 10px;display:grid;grid-template-columns:200px 1fr;gap:14px}
+  .pex svg{width:200px;height:auto}
+}
+#print .pcov{break-after:page;page-break-after:always}
+#print .pbrand{display:flex;align-items:center;gap:12px;border-bottom:4px solid #151515;padding-bottom:8px}
+#print .pbrand img{height:48px}
+#print .pbrand b{display:block;font-size:20px;font-weight:900;letter-spacing:.02em}
+#print .pbrand span{display:block;color:var(--m);font-weight:800;font-size:11px;letter-spacing:.08em}
+#print .ptitle{font-size:21px;margin:16px 0 4px;line-height:1.25}
+#print .pdate{font-weight:800;font-size:15px;margin-bottom:6px}
+#print .plab{font-weight:900;font-size:16px;margin:14px 0 4px}
+#print .pchip{display:inline-block;border-radius:6px;padding:1px 6px;font-weight:800;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#print .pchip.wu{background:#e5e7eb;color:#151515}#print .pchip.dr{background:#fde6f2;color:#151515}#print .pchip.gm{background:#e6007e;color:#fff}
+#print .pci{display:inline-block;margin:2px 12px 2px 0;font-size:12.5px}
+#print .prow{margin:4px 0;font-size:13px}
+#print .pexl{margin:4px 0 0 20px;padding:0;font-size:13px}
+#print .pcov{font-size:12px;line-height:1.3}#print .pcov p{margin:4px 0}#print .pcov .nb{padding:5px 10px;margin:4px 0;font-size:11.5px}#print .pcov .nb.pink b:first-child{font-size:13.5px}#print .pcov .nh{margin:9px 0 3px;font-size:12.5px}#print .pcov .np{margin:3px 0}#print .pcov .nul{margin:2px 0 2px 18px}#print .pcov .pbrand img{height:40px}#print .pcov .ptitle{font-size:18px;margin:10px 0 2px}#print .pcov .plab{font-size:14px;margin:8px 0 3px}#print .pcov .prow{margin:2px 0;font-size:12px}#print .pcov .pci{font-size:11.5px;margin:1px 10px 1px 0}#print .pcov .pexl{font-size:11.5px}
+#print .phead{display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--m);padding-bottom:8px;margin-bottom:10px}
+#print .phead img{height:40px}
+#print h1{font-size:18px;margin:0}
+#print .clk{font-weight:900;color:var(--m)}
+#print ol,#print ul{margin:4px 0 4px 18px;padding:0}
+#print .lab{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#777;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="top">
+  <img src="https://irp.cdn-website.com/838b9763/dms3rep/multi/m2v_new+pink_logo.jpeg" alt="M2">
+  <h1>Planner</h1>
+  <a class="back" href="./">← Coaches Hub</a>
+  <div class="tabs"><button id="tab-s" class="on" type="button">Sessions</button><button id="tab-e" type="button">Exercise library</button></div>
+  <div class="who" id="who">Loading…</div>
+</div>
+<div id="app"><main id="main"><div class="empty">Loading the planner…</div></main></div>
+<div id="print"></div>
+
+<script>
+/* ============================================================ data + server */
+var PL_TOKEN_KEY = 'm2token';
+var TOKEN = '';
+TOKEN = st(PL_TOKEN_KEY) || '';
+var S = { user: null, exercises: [], sessions: [], teams: [], schedule: [], tab: 's', cur: null, dirty: false, sFilter: 'all', sWeek: '', sQ: '', exQ: '', exCat: '', exLvl: '' };
+var LOGO = 'https://irp.cdn-website.com/838b9763/dms3rep/multi/m2v_new+pink_logo.jpeg';
+
+var API = 'https://script.google.com/macros/s/AKfycbxCvKIp_EhQPyGb-Zo1Tl9SlzHLNCVa7r7aclvt0_MgOyd_U_ZI1_R_uH26Z0nQAaDf/exec';
+function st(k, v){ var P = window.__M2P || (window.__M2P = {}); try { if (v === undefined) { var x = null; try { x = localStorage.getItem(k); } catch (e) {} return x != null ? x : (P[k] != null ? P[k] : null); } if (v === null) { try { localStorage.removeItem(k); } catch (e) {} delete P[k]; } else { try { localStorage.setItem(k, v); } catch (e) {} P[k] = v; } try { parent.postMessage({ m2store: 1, k: k, v: v }, '*'); } catch (e) {} } catch (e) { return null; } }
+function post(fn, args){
+  return (async function(){
+    for (var i = 0; i < 3; i++) {
+      try {
+        var r = await fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), credentials: 'omit', redirect: 'follow' });
+        var txt = await r.text(), j; try { j = JSON.parse(txt); } catch (e) { throw new Error('RETRY'); }
+        if (j.ok) return j.data;
+        throw new Error(String(j.error || 'Error').replace(/^Error:\s*/, ''));
+      } catch (e) { if (e.message !== 'RETRY' && e.name !== 'TypeError') throw e.message; await new Promise(function(r){ setTimeout(r, 800 * (i + 1)); }); }
+    }
+    throw 'Could not reach the server. Check the connection and try again.';
+  })();
+}
+function run(fn){ var args = [].slice.call(arguments, 1); return post(fn.replace(/^pl_(\w)/, function(m, c){ return 'api_pl' + c.toUpperCase(); }), [TOKEN].concat(args)); }
+function raw(fn){ return post(fn, [].slice.call(arguments, 1)); }
+function toast(msg, err){ var t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = msg; document.body.appendChild(t); setTimeout(function(){ t.remove(); }, err ? 5000 : 2200); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function $(id){ return document.getElementById(id); }
+function exById(id){ return S.exercises.filter(function(e){ return e.id === id; })[0]; }
+function parseD(d){ if (!d) return { v: 'full', items: [] }; if (typeof d === 'object') return d; try { return JSON.parse(d); } catch (e) { return { v: 'full', items: [] }; } }
+function lines(s){ return String(s || '').split('\n').map(function(x){ return x.trim(); }).filter(Boolean); }
+
+var CATS = [
+  ['WU','Warm-up'],['PASS','Passing / serve receive'],['SET','Setting'],['ATT','Attacking'],['SRV','Serving'],['BLK','Blocking'],
+  ['DEF','Defense / digging'],['FTW','Footwork'],['POS','Positional'],['TRANS','Transition'],['GAME','Game / competitive'],['COND','Conditioning']
+];
+var STAGES = [['CTRL','Control'],['MOVE','Move'],['READ','Read'],['DEC','Decide'],['COMP','Compete']];
+var LEVELS = ['All levels','Beginner (10-12 Regional)','Regional','National','Elite'];
+var TTYPES = ['T1','T2','T3','T4','T5','T6'];
+
+/* ============================================================ time helpers */
+function mins(t){ var p = String(t || '0:0').split(':'); return (+p[0]) * 60 + (+p[1] || 0); }
+function hm(m){ var h = Math.floor(m / 60) % 24, mm = m % 60, ap = h >= 12 ? 'pm' : 'am'; var h12 = h % 12 || 12; return h12 + ':' + String(mm).padStart(2, '0') + ' ' + ap; }
+function fdate(d){ if (!d) return ''; var x = new Date(String(d).slice(0,10) + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+
+/* ============================================================ court drawing (shared: editor, thumbnails, print) */
+var COL = { A: '#e6007e', B: '#1b2a6b', N: '#6b7280' };
+function arrowPath(a){
+  var x1 = a.x1, y1 = a.y1, x2 = a.x2, y2 = a.y2, b = +a.bend || 0;
+  if (!b) return { d: 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2, tx: x2 - x1, ty: y2 - y1 };
+  var mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, L = Math.sqrt(dx * dx + dy * dy) || 1;
+  var cx = mx - dy / L * b, cy = my + dx / L * b;
+  return { d: 'M' + x1 + ' ' + y1 + ' Q' + cx + ' ' + cy + ' ' + x2 + ' ' + y2, tx: x2 - cx, ty: y2 - cy };
+}
+function head(x, y, tx, ty, size, fill){
+  var L = Math.sqrt(tx * tx + ty * ty) || 1, ux = tx / L, uy = ty / L, px = -uy, py = ux;
+  var bx = x - ux * size, by = y - uy * size;
+  return '<polygon points="' + x + ',' + y + ' ' + (bx + px * size * .55) + ',' + (by + py * size * .55) + ' ' + (bx - px * size * .55) + ',' + (by - py * size * .55) + '" fill="' + fill + '"/>';
+}
+function itemSvg(it, i, editing){
+  var da = editing ? ' data-i="' + i + '"' : '';
+  switch (it.t) {
+    case 'p': {
+      var c = COL[it.c] || COL.A, l = esc(it.l || '');
+      return '<g' + da + ' transform="translate(' + it.x + ' ' + it.y + ')"><circle r="42" fill="' + c + '" stroke="#fff" stroke-width="7"/>' + (l ? '<text y="15" text-anchor="middle" font-size="' + (l.length > 2 ? 30 : 40) + '" font-weight="900" fill="#fff" font-family="Montserrat,Arial">' + l + '</text>' : '') + '</g>';
+    }
+    case 'c': return '<g' + da + ' transform="translate(' + it.x + ' ' + it.y + ')"><rect x="-42" y="-42" width="84" height="84" rx="14" fill="#151515" stroke="#fff" stroke-width="6"/><text y="15" text-anchor="middle" font-size="44" font-weight="900" fill="#fff" font-family="Montserrat,Arial">' + esc(it.l || 'C') + '</text></g>';
+    case 'b': return '<g' + da + ' transform="translate(' + it.x + ' ' + it.y + ')"><circle r="24" fill="#ffd43b" stroke="#151515" stroke-width="5"/><path d="M-22 -6 Q0 6 22 -6 M-12 -20 Q-2 0 -12 20 M12 -20 Q2 0 12 20" stroke="#151515" stroke-width="3" fill="none"/></g>';
+    case 'k': return '<g' + da + ' transform="translate(' + it.x + ' ' + it.y + ')"><polygon points="0,-34 30,26 -30,26" fill="#ff7a1a" stroke="#7a3a0e" stroke-width="4"/><rect x="-36" y="24" width="72" height="10" rx="4" fill="#7a3a0e"/></g>';
+    case 'x': return '<g' + da + ' transform="translate(' + it.x + ' ' + it.y + ')"><rect x="-70" y="-45" width="140" height="90" rx="8" fill="#a1887f" stroke="#4e342e" stroke-width="6"/><path d="M-70 -15 H70" stroke="#4e342e" stroke-width="4"/></g>';
+    case 'g': return '<g' + da + ' transform="translate(' + it.x + ' ' + it.y + ')"><circle r="60" fill="rgba(230,0,126,.12)" stroke="#e6007e" stroke-width="8" stroke-dasharray="18 12"/><circle r="12" fill="#e6007e"/></g>';
+    case 'z': return '<rect' + da + ' x="' + Math.min(it.x, it.x + it.w) + '" y="' + Math.min(it.y, it.y + it.h) + '" width="' + Math.abs(it.w) + '" height="' + Math.abs(it.h) + '" fill="rgba(230,0,126,.13)" stroke="#e6007e" stroke-width="6" stroke-dasharray="20 14" rx="10"/>';
+    case 't': return '<text' + da + ' x="' + it.x + '" y="' + it.y + '" text-anchor="middle" font-size="' + (it.s || 56) + '" font-weight="900" fill="#151515" stroke="#fff" stroke-width="10" paint-order="stroke" font-family="Montserrat,Arial">' + esc(it.l || 'Text') + '</text>';
+    case 'a': {
+      var st = { move: ['#151515', 9, ''], ball: ['#151515', 7, '26 18'], hit: ['#e6007e', 12, ''], run: ['#1b2a6b', 9, '4 16'] }[it.s || 'move'];
+      var p = arrowPath(it), hd = head(it.x2, it.y2, p.tx, p.ty, st[1] * 4.2, st[0]);
+      var hit = editing ? '<path d="' + p.d + '" stroke="transparent" stroke-width="40" fill="none"/>' : '';
+      return '<g' + da + '>' + hit + '<path d="' + p.d + '" stroke="' + st[0] + '" stroke-width="' + st[1] + '" fill="none" stroke-linecap="round"' + (st[2] ? ' stroke-dasharray="' + st[2] + '"' : '') + '/>' + hd + '</g>';
+    }
+  }
+  return '';
+}
+function courtBase(){
+  return '<rect x="0" y="0" width="1100" height="2000" fill="#dfe7ee"/>' +
+    '<rect x="100" y="100" width="900" height="1800" fill="#f2c79b"/>' +
+    '<rect x="100" y="700" width="900" height="600" fill="#eab585"/>' +
+    '<g stroke="#fff" stroke-width="10" fill="none"><rect x="100" y="100" width="900" height="1800"/><path d="M100 700 H1000 M100 1300 H1000"/></g>' +
+    '<path d="M40 1000 H1060" stroke="#151515" stroke-width="14"/><circle cx="40" cy="1000" r="14" fill="#151515"/><circle cx="1060" cy="1000" r="14" fill="#151515"/>';
+}
+function viewBox(d){ return d.v === 'half' ? '0 940 1100 1060' : (d.v === 'halftop' ? '0 0 1100 1060' : '0 0 1100 2000'); }
+function drawSvg(d, opts){
+  d = parseD(d); opts = opts || {};
+  var its = d.items || [], layer = function(t){ return t === 'z' ? 0 : (t === 'a' ? 1 : 2); }, order = its.map(function(it, i){ return i; });
+  order.sort(function(a, b){ return layer(its[a].t) - layer(its[b].t) || a - b; });   // zones, then arrows, then players/objects on top
+  var body = order.map(function(i){ return itemSvg(its[i], i, opts.editing); }).join('');
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + viewBox(d) + '"' + (opts.id ? ' id="' + opts.id + '"' : '') + ' preserveAspectRatio="xMidYMid meet">' + courtBase() + body + (opts.extra || '') + '</svg>';
+}
+
+/* ============================================================ notes markup (simple, safe) */
+function inl(s){ return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+function notesHtml(src){
+  var out = [], list = null, para = [];
+  function flush(){ if (para.length) { out.push('<p class="np">' + para.join('<br>') + '</p>'); para = []; } if (list) { out.push('<ul class="nul">' + list.join('') + '</ul>'); list = null; } }
+  String(src || '').split('\n').forEach(function(raw){
+    var l = raw.replace(/\s+$/, ''), m;
+    if (!l.trim()) { flush(); return; }
+    if ((m = l.match(/^!(pink|orange|purple|blue|gray)\s+(.*)$/))) { flush(); var parts = m[2].split(' | '); out.push('<div class="nb ' + m[1] + '">' + (parts.length > 1 ? '<b>' + inl(parts[0]) + '</b>' + inl(parts.slice(1).join(' | ')) : inl(parts[0])) + '</div>'); return; }
+    if ((m = l.match(/^##\s+(.*)$/))) { flush(); out.push('<div class="nh">' + inl(m[1]) + '</div>'); return; }
+    if ((m = l.match(/^-\s+(.*)$/))) { if (para.length) { out.push('<p class="np">' + para.join('<br>') + '</p>'); para = []; } list = list || []; list.push('<li>' + inl(m[1]) + '</li>'); return; }
+    if (list) { out.push('<ul class="nul">' + list.join('') + '</ul>'); list = null; }
+    para.push(inl(l));
+  });
+  flush();
+  return out.join('');
+}
+var NOTES_TEMPLATE = [
+  '!pink 6v6 IS BACK THIS WEEK! | Dust off your lineups, coaches! The last block of every practice is 6v6 with real positions.',
+  '',
+  '!orange THANKSGIVING WEEK (Nov 23-29): NO PRACTICE. | Enjoy the turkey! Practices are back on Monday, Nov 30.',
+  '',
+  '!purple COACHES HOMEWORK | Read the M2 Master Coaching Practical Guide in the Hub (Study tab).',
+  '',
+  '## Week focus',
+  'Every player trains in her own position. Keep the drills simple, run them fast, and save time for the 6v6.',
+  '',
+  '!gray LEVEL | Adjust to your group: tosses instead of serves for beginners, game speed for Elite.',
+  '',
+  '## What to write down in the 6v6',
+  '- Best passers',
+  '- Strongest and weakest rotation',
+  '- Who can play a second position'
+].join('\n');
+
+/* ============================================================ boot */
+function boot(){
+  run('pl_bootstrap').then(function(d){
+    S.user = d.user; S.exercises = d.exercises || []; S.sessions = d.sessions || []; S.teams = d.teams || []; S.schedule = d.schedule || [];
+    $('who').textContent = S.user.email + (S.user.reviewer ? ' · reviewer' : '');
+    render();
+  }).catch(function(e){
+    $('who').textContent = '';
+    if (/AUTH/.test(e)) { login(); return; }
+    $('main').innerHTML = '<div class="card empty"><h2>Planner</h2><p>' + esc(String(e).replace(/^Error:\s*/, '')) + '</p><p class="small">The planner is for the coaching staff (Hub editors and owners).</p></div>';
+  });
+}
+function login(){
+  var em = ''; em = st('m2email') || '';
+  $('main').innerHTML = '<div class="card" style="max-width:420px;margin:40px auto;padding:20px;display:flex;flex-direction:column;gap:10px"><h2>Sign in to the planner</h2><p class="small muted">Same sign-in as the Coaches Hub. We email you a 6-digit code.</p>' +
+    '<label class="f">Email<input type="text" id="lgE" value="' + esc(em) + '" autocomplete="email"></label><button class="btn pri" id="lgS" type="button">Send me a code</button>' +
+    '<label class="f" id="lgCw" hidden>Code<input type="text" id="lgC" inputmode="numeric" maxlength="6"></label><button class="btn dark" id="lgV" type="button" hidden>Sign in</button><p class="small" id="lgM"></p></div>';
+  $('lgS').onclick = function(){ var e = $('lgE').value.trim(); $('lgM').textContent = 'Sending…'; raw('api_requestCode', e).then(function(r){ $('lgM').textContent = r && r.wait ? 'A code was just sent. Check your inbox (and spam).' : 'If this email is registered, a code is on its way.'; $('lgCw').hidden = false; $('lgV').hidden = false; $('lgC').focus(); }).catch(function(x){ $('lgM').textContent = x; }); };
+  $('lgV').onclick = function(){ var e = $('lgE').value.trim(); raw('api_verify', e, $('lgC').value).then(function(r){ TOKEN = r.token; st(PL_TOKEN_KEY, TOKEN); st('m2email', e); $('main').innerHTML = '<div class="empty">Loading…</div>'; boot(); }).catch(function(x){ $('lgM').textContent = String(x).replace(/^Error:\s*/, ''); }); };
+}
+$('tab-s').onclick = function(){ if (!leaveOk()) return; S.tab = 's'; render(); };
+$('tab-e').onclick = function(){ if (!leaveOk()) return; S.tab = 'e'; render(); };
+function leaveOk(){ S.dirty = false; return true; }
+function render(){
+  $('tab-s').classList.toggle('on', S.tab === 's'); $('tab-e').classList.toggle('on', S.tab === 'e');
+  if (S.tab === 's') renderSessions(); else renderLibrary();
+}
+
+/* ============================================================ sessions */
+function sessLabel(s){ return (s.week ? s.week + ' · ' : '') + (s.title || 'Untitled session'); }
+function renderSessions(){
+  var list = S.sessions.slice().sort(function(a, b){ return String(b.date + b.start).localeCompare(String(a.date + a.start)); })
+    .filter(function(s){ return (S.sFilter === 'all' || s.status === S.sFilter) && (!S.sWeek || s.week === S.sWeek) && (!S.sQ || (s.title + ' ' + s.teams + ' ' + s.week).toLowerCase().indexOf(S.sQ.toLowerCase()) >= 0); });
+  var weeks = S.sessions.map(function(s){ return s.week; }).filter(Boolean).filter(function(w, i, a){ return a.indexOf(w) === i; }).sort().reverse();
+  var h = '<div class="ses"><div><div class="row" style="margin-bottom:10px"><button class="btn pri" id="newS" type="button">+ New session</button>' +
+    '<select id="sf"><option value="all">All</option><option value="draft">Drafts</option><option value="review">In review</option><option value="published">Published</option></select>' +
+    '<select id="sw"><option value="">All weeks</option>' + weeks.map(function(w){ return '<option' + (S.sWeek === w ? ' selected' : '') + '>' + esc(w) + '</option>'; }).join('') + '</select>' +
+    '<input type="text" id="sq" class="grow" placeholder="Search team or title" value="' + esc(S.sQ) + '"></div><div class="small muted" style="margin-bottom:6px">' + list.length + ' sessions</div><div class="slist">';
+  if (!list.length) h += '<div class="card empty small">No sessions yet.</div>';
+  list.forEach(function(s){
+    h += '<div class="card sitem' + (S.cur && S.cur.session.id === s.id ? ' on' : '') + '" data-id="' + esc(s.id) + '"><div class="row"><span class="pill ' + esc(s.status) + '">' + esc(s.status) + '</span>' + (s.tType ? '<span class="pill">' + esc(s.tType) + '</span>' : '') + '<span class="small muted grow" style="text-align:right">' + esc(fdate(s.date)) + (s.start ? ' · ' + hm(mins(s.start)) : '') + '</span></div><b>' + esc(sessLabel(s)) + '</b><span class="small muted">' + esc(s.teams || 'No teams yet') + '</span></div>';
+  });
+  h += '</div></div><div id="sedit">' + (S.cur ? '' : '<div class="card empty">Pick a session on the left, or create a new one.</div>') + '</div></div>';
+  $('main').innerHTML = h;
+  $('sf').value = S.sFilter;
+  $('sf').onchange = function(){ S.sFilter = this.value; renderSessions(); };
+  $('sw').onchange = function(){ S.sWeek = this.value; renderSessions(); };
+  $('sq').oninput = function(){ S.sQ = this.value; var p = this.selectionStart; renderSessions(); var i = $('sq'); i.focus(); i.setSelectionRange(p, p); };
+  $('newS').onclick = function(){ openSession(null); };
+  [].forEach.call(document.querySelectorAll('.sitem'), function(el){ el.onclick = function(){ openSession(el.getAttribute('data-id')); }; });
+  if (S.cur) renderSessionEditor();
+}
+function openSession(id){
+  if (!id) {
+    S.cur = { session: { id: '', title: '', focus: '', week: '', tType: 'T3', teams: '', date: '', start: '18:00', notes: '', status: 'draft' }, items: [], comments: [] };
+    renderSessions(); return;
+  }
+  $('sedit').innerHTML = '<div class="card empty">Loading…</div>';
+  run('pl_getSession', id).then(function(d){ S.cur = d; renderSessions(); }).catch(function(e){ toast(e, true); });
+}
+function clockRows(){
+  var t = mins(S.cur.session.start || '0:00'), n = S.cur.items.length;
+  return S.cur.items.map(function(it, i){
+    var a = t; t += (+it.minutes || 0);
+    var ex = exById(it.exerciseId), cat = ex ? String(ex.cat || '') : '';
+    var kind = /^WU/.test(cat) ? 'wu' : (/^GAME/.test(cat) ? 'gm' : 'dr');
+    return { a: a, b: t, kind: kind };
+  });
+}
+function renderSessionEditor(){
+  var s = S.cur.session, ro = false;
+  var rows = clockRows(), total = S.cur.items.reduce(function(x, it){ return x + (+it.minutes || 0); }, 0);
+  var h = '<div class="card editor">' +
+    '<div class="row"><h2 class="grow">' + esc(s.id ? sessLabel(s) : 'New session') + '</h2><span class="pill ' + esc(s.status) + '">' + esc(s.status) + '</span></div>' +
+    '<div class="grid4">' +
+      '<label class="f" style="grid-column:span 2">Session title<input type="text" id="s-title" value="' + esc(s.title) + '" placeholder="Positional Training: Set + Hit by Position + 6v6"></label>' +
+      '<label class="f">Week<input type="text" id="s-week" value="' + esc(s.week) + '" placeholder="W05"></label>' +
+      '<label class="f">Training type (T)<select id="s-t">' + TTYPES.map(function(t){ return '<option' + (s.tType === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></label>' +
+      '<label class="f" style="grid-column:span 2">Teams (codes, comma separated)<input type="text" id="s-teams" list="teamcodes" value="' + esc(s.teams) + '" placeholder="13N1-CH, 14N1-CH"></label>' +
+      '<label class="f">Date<input type="date" id="s-date" value="' + esc(String(s.date || '').slice(0, 10)) + '"></label>' +
+      '<label class="f">Clock times start at<input type="time" id="s-start" value="' + esc(s.start) + '"></label>' +
+      '<label class="f" style="grid-column:span 4">Focus (one line for the coaches)<input type="text" id="s-focus" value="' + esc(s.focus) + '" placeholder="Every player trains in her own position; long 6v6 at the end."></label>' +
+    '</div>' +
+    '<div id="tslots">' + slotsHtml(s.teams, s.date) + '</div>' +
+    '<datalist id="teamcodes">' + S.teams.map(function(t){ return '<option value="' + esc(t.code) + '">' + esc(t.name) + '</option>'; }).join('') + '</datalist>' +
+    '<div><div class="row" style="margin-bottom:4px"><h3 class="grow">Exercises · ' + total + ' min' + (S.cur.items.length ? ' · ends ' + hm(mins(s.start) + total) : '') + '</h3><button class="btn sm" id="addEx" type="button">+ Add exercise</button></div>' +
+    (S.cur.items.length ? '<table class="items"><tbody>' + S.cur.items.map(function(it, i){
+      var ex = exById(it.exerciseId), r = rows[i];
+      return '<tr><td><span class="clock ' + r.kind + '">' + hm(r.a) + ' - ' + hm(r.b) + '</span></td>' +
+        '<td style="width:44%"><div class="exn" data-view="' + i + '" title="Click to see the full exercise"><div class="thumb">' + (ex ? drawSvg(ex.drawing) : '') + '</div><div><span class="small" style="color:var(--m);font-weight:800">' + esc(ex ? ex.code : '') + '</span><b>' + esc(ex ? ex.name : 'Missing exercise') + '</b></div></div></td>' +
+        '<td><input type="number" min="1" max="180" data-min="' + i + '" value="' + esc(it.minutes) + '"> <span class="small muted">min</span></td>' +
+        '<td style="width:30%"><input type="text" class="rm" data-rm="' + i + '" value="' + esc(it.remark) + '" placeholder="Note for this block (optional)"></td>' +
+        '<td><button class="btn sm ghost" data-up="' + i + '" type="button" title="Move up">↑</button><button class="btn sm ghost" data-dn="' + i + '" type="button" title="Move down">↓</button><button class="btn sm ghost" data-del="' + i + '" type="button" title="Remove">✕</button></td></tr>';
+    }).join('') + '</tbody></table>' : '<div class="card empty small">No exercises yet. Add the warm-up first.</div>') + '</div>' +
+    '<div><div class="row" style="margin-bottom:4px"><h3 class="grow">Notes for the coaches</h3><button class="btn sm" id="tpl" type="button">Insert week template</button></div>' +
+    '<div class="notesw"><div><div class="tbar">' +
+      '<button class="btn sm" data-ins="!pink TITLE | text" type="button">Pink banner</button><button class="btn sm" data-ins="!orange TITLE | text" type="button">Orange box</button><button class="btn sm" data-ins="!purple TITLE | text" type="button">Purple box</button><button class="btn sm" data-ins="!blue TITLE | text" type="button">Blue box</button><button class="btn sm" data-ins="## Heading" type="button">Heading</button><button class="btn sm" data-ins="- item" type="button">Bullet</button>' +
+    '</div><textarea id="s-notes" rows="14" placeholder="Week notes. Use the buttons above for colored boxes.">' + esc(s.notes) + '</textarea></div><div class="preview" id="npv">' + notesHtml(s.notes) + '</div></div></div>' +
+    '<div><h3 style="margin-bottom:6px">Review comments</h3><div class="comments" id="cms">' + commentsHtml() + '</div>' +
+      (s.id ? '<div class="row" style="margin-top:8px"><input type="text" id="cmt" class="grow" placeholder="Write a comment for the author…"><button class="btn sm dark" id="cmtB" type="button">Comment</button></div>' : '<p class="small muted">Save the session to start comments.</p>') + '</div>' +
+    '<div class="stbar"><button class="btn pri" id="save" type="button">Save</button>' +
+      (s.id && s.status === 'draft' ? '<button class="btn" id="toReview" type="button">Send to review</button>' : '') +
+      (s.id && s.status === 'review' && S.user.reviewer ? '<button class="btn ok" id="publish" type="button">Approve and publish</button>' : '') +
+      (s.id && s.status !== 'draft' ? '<button class="btn" id="toDraft" type="button">Back to draft</button>' : '') +
+      '<span class="grow"></span>' +
+      (s.id ? '<button class="btn" id="prt" type="button">Print / PDF</button><button class="btn" id="dup" type="button">Duplicate</button><button class="btn ghost" id="delS" type="button">Delete</button>' : '') +
+    '</div></div>';
+  $('sedit').innerHTML = h;
+  bindSessionEditor();
+}
+function dayOf(d){ if (!d) return ''; var x = new Date(String(d).slice(0, 10) + 'T12:00:00'); return isNaN(x) ? '' : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][x.getDay()]; }
+function slotsHtml(teams, date){
+  var codes = String(teams || '').split(',').map(function(t){ return t.trim().toUpperCase(); }).filter(Boolean), day = dayOf(date);
+  if (!codes.length) return '';
+  if (!day) return '<span class="small muted">Pick a date to see each team\'s practice time.</span>';
+  return '<div class="row small"><span class="muted">' + day + ' practice times (each coach sees the clock times of her own team; click one to preview):</span>' + codes.map(function(c){
+    var sl = (S.schedule || []).filter(function(x){ return x.code === c && x.day === day; })[0];
+    return sl ? '<button type="button" class="btn sm" data-st="' + esc(sl.start) + '">' + esc(c) + ' · ' + hm(mins(sl.start)) + (sl.end ? ' - ' + hm(mins(sl.end)) : '') + '</button>' : '<span class="pill">' + esc(c) + ' · no practice on ' + day + '</span>';
+  }).join('') + '</div>';
+}
+function bindSt(){ [].forEach.call(document.querySelectorAll('[data-st]'), function(el){ el.onclick = function(){ $('s-start').value = el.getAttribute('data-st'); readSessionForm(); renderSessionEditor(); }; }); }
+function commentsHtml(){
+  var c = S.cur.comments || [];
+  if (!c.length) return '<span class="small muted">No comments.</span>';
+  return c.map(function(x){ return '<div class="cm' + (x.resolved ? ' res' : '') + '"><div class="row small"><b>' + esc(String(x.author).split('@')[0]) + '</b><span class="muted grow">' + esc(new Date(x.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + '</span>' + (x.resolved ? '<span class="pill approved">resolved</span>' : '<button class="btn sm ghost" data-res="' + esc(x.id) + '" type="button">Resolve</button>') + '</div><div>' + esc(x.text) + '</div></div>'; }).join('');
+}
+function readSessionForm(){
+  var s = S.cur.session;
+  s.title = $('s-title').value.trim(); s.week = $('s-week').value.trim().toUpperCase(); s.tType = $('s-t').value;
+  s.teams = $('s-teams').value.split(',').map(function(x){ return x.trim().toUpperCase(); }).filter(Boolean).join(', ');
+  s.date = $('s-date').value; s.start = $('s-start').value; s.focus = $('s-focus').value.trim(); s.notes = $('s-notes').value;
+}
+function bindSessionEditor(){
+  var ids = ['s-title','s-week','s-t','s-teams','s-date','s-start','s-focus','s-notes'];
+  ids.forEach(function(id){ $(id).addEventListener('input', function(){ S.dirty = true; if (id === 's-notes') $('npv').innerHTML = notesHtml(this.value); }); });
+  $('s-start').addEventListener('change', function(){ readSessionForm(); renderSessionEditor(); });
+  function updSlots(){ $('tslots').innerHTML = slotsHtml($('s-teams').value, $('s-date').value); bindSt(); }
+  $('s-teams').addEventListener('input', updSlots); $('s-date').addEventListener('change', updSlots); bindSt();
+  [].forEach.call(document.querySelectorAll('[data-min]'), function(el){ el.onchange = function(){ readSessionForm(); S.cur.items[+el.getAttribute('data-min')].minutes = +el.value || 0; S.dirty = true; renderSessionEditor(); }; });
+  [].forEach.call(document.querySelectorAll('[data-rm]'), function(el){ el.oninput = function(){ S.cur.items[+el.getAttribute('data-rm')].remark = el.value; S.dirty = true; }; });
+  function mv(i, d){ readSessionForm(); var a = S.cur.items, j = i + d; if (j < 0 || j >= a.length) return; var t = a[i]; a[i] = a[j]; a[j] = t; S.dirty = true; renderSessionEditor(); }
+  [].forEach.call(document.querySelectorAll('[data-up]'), function(el){ el.onclick = function(){ mv(+el.getAttribute('data-up'), -1); }; });
+  [].forEach.call(document.querySelectorAll('[data-dn]'), function(el){ el.onclick = function(){ mv(+el.getAttribute('data-dn'), 1); }; });
+  [].forEach.call(document.querySelectorAll('[data-del]'), function(el){ el.onclick = function(){ readSessionForm(); S.cur.items.splice(+el.getAttribute('data-del'), 1); S.dirty = true; renderSessionEditor(); }; });
+  [].forEach.call(document.querySelectorAll('[data-ins]'), function(el){ el.onclick = function(){ var ta = $('s-notes'), v = ta.value, ins = el.getAttribute('data-ins'); ta.value = v + (v && !/\n$/.test(v) ? '\n\n' : '') + ins + '\n'; ta.dispatchEvent(new Event('input')); ta.focus(); }; });
+  $('tpl').onclick = function(){ var ta = $('s-notes'); if (ta.value.trim() && !confirmInline(this, 'Replace notes?')) return; ta.value = NOTES_TEMPLATE; ta.dispatchEvent(new Event('input')); };
+  $('addEx').onclick = function(){ readSessionForm(); pickExercise(function(ex){ S.cur.items.push({ exerciseId: ex.id, minutes: +ex.minutes || 15, remark: '' }); S.dirty = true; renderSessionEditor(); }); };
+  [].forEach.call(document.querySelectorAll('[data-view]'), function(el){ el.onclick = function(){ readSessionForm(); var it = S.cur.items[+el.getAttribute('data-view')]; viewExercise(it.exerciseId, it, clockRows()[+el.getAttribute('data-view')]); }; });
+  $('save').onclick = saveSession;
+  if ($('toReview')) $('toReview').onclick = function(){ saveSession().then(function(){ return setStatus('review'); }); };
+  if ($('publish')) $('publish').onclick = function(){ saveSession().then(function(){ return setStatus('published'); }); };
+  if ($('toDraft')) $('toDraft').onclick = function(){ setStatus('draft'); };
+  if ($('dup')) $('dup').onclick = function(){ run('pl_duplicateSession', S.cur.session.id).then(function(s){ toast('Copy created'); return reloadList().then(function(){ openSession(s.id); }); }).catch(function(e){ toast(e, true); }); };
+  if ($('delS')) $('delS').onclick = function(){ if (!confirmInline(this, 'Click again to delete')) return; run('pl_deleteSession', S.cur.session.id).then(function(){ S.cur = null; toast('Session deleted'); return reloadList(); }).catch(function(e){ toast(e, true); }); };
+  if ($('prt')) $('prt').onclick = function(){ readSessionForm(); printSession(); };
+  if ($('cmtB')) $('cmtB').onclick = function(){ var v = $('cmt').value.trim(); if (!v) return; run('pl_comment', S.cur.session.id, v).then(function(c){ S.cur.comments.push(c); $('cms').innerHTML = commentsHtml(); $('cmt').value = ''; bindRes(); }).catch(function(e){ toast(e, true); }); };
+  bindRes();
+}
+function bindRes(){ [].forEach.call(document.querySelectorAll('[data-res]'), function(el){ el.onclick = function(){ var id = el.getAttribute('data-res'); run('pl_resolveComment', id).then(function(){ S.cur.comments.forEach(function(c){ if (c.id === id) c.resolved = 'yes'; }); $('cms').innerHTML = commentsHtml(); bindRes(); }); }; }); }
+/* two-click confirmation inside the page (no browser dialogs) */
+function confirmInline(btn, msg){ if (btn.__armed) { btn.__armed = false; return true; } btn.__armed = true; var old = btn.textContent; btn.textContent = msg; setTimeout(function(){ btn.__armed = false; btn.textContent = old; }, 3000); return false; }
+function saveSession(){
+  readSessionForm();
+  var s = S.cur.session;
+  if (!s.title) { toast('Give the session a title first.', true); return Promise.reject('no title'); }
+  $('save').disabled = true;
+  return run('pl_saveSession', s, S.cur.items.map(function(it){ return { exerciseId: it.exerciseId, minutes: it.minutes, remark: it.remark }; })).then(function(saved){
+    S.cur.session = saved; S.dirty = false; toast('Saved');
+    return reloadList().then(function(){ renderSessions(); });
+  }).catch(function(e){ toast(e, true); if ($('save')) $('save').disabled = false; throw e; });
+}
+function setStatus(st){
+  return run('pl_setStatus', S.cur.session.id, st).then(function(s){
+    S.cur.session = s; toast(st === 'published' ? 'Published to the coaches' : (st === 'review' ? 'Sent to review' : 'Back to draft'));
+    return reloadList().then(function(){ renderSessions(); });
+  }).catch(function(e){ toast(e, true); });
+}
+function reloadList(){ return run('pl_bootstrap').then(function(d){ S.exercises = d.exercises; S.sessions = d.sessions; S.teams = d.teams || S.teams; }); }
+
+/* exercise picker */
+function pickExercise(cb){
+  var m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = '<div class="sheet" style="width:min(720px,100%)"><div class="row"><h2 class="grow">Add an exercise</h2><button class="btn ghost" id="pkX" type="button">Close</button></div><input type="text" id="pkQ" placeholder="Search by name, code or tag"><div class="pick" id="pkL"></div></div>';
+  document.body.appendChild(m);
+  function draw(){
+    var q = $('pkQ').value.toLowerCase();
+    var L = S.exercises.filter(function(e){ return !q || (e.code + ' ' + e.name + ' ' + e.tags + ' ' + e.cat).toLowerCase().indexOf(q) >= 0; }).slice(0, 80);
+    $('pkL').innerHTML = L.length ? L.map(function(e){ return '<div class="pk" data-id="' + esc(e.id) + '"><div class="thumb">' + drawSvg(e.drawing) + '</div><div class="grow"><span class="small" style="color:var(--m);font-weight:800">' + esc(e.code) + '</span><br><b>' + esc(e.name) + '</b><br><span class="small muted">' + esc(e.level || '') + ' · ' + esc(e.minutes || '') + ' min</span></div></div>'; }).join('') : '<div class="empty small">No exercises found.</div>';
+    [].forEach.call(m.querySelectorAll('.pk'), function(el){ el.onclick = function(){ cb(exById(el.getAttribute('data-id'))); m.remove(); }; });
+  }
+  $('pkQ').oninput = draw; $('pkX').onclick = function(){ m.remove(); }; m.addEventListener('click', function(e){ if (e.target === m) m.remove(); });
+  draw(); $('pkQ').focus();
+}
+
+/* exercise description (used by the viewer and the print) */
+function exDetailHtml(e){
+  return (e.objective ? '<div class="lab">Goal</div><div>' + esc(e.objective) + '</div>' : '') +
+    (e.setup ? '<div class="lab">Setup</div><div>' + esc(e.setup) + '</div>' : '') +
+    (lines(e.steps).length ? '<div class="lab">How it works</div><ol>' + lines(e.steps).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '') +
+    (lines(e.cues).length ? '<div class="lab">Coaching cues</div><ul>' + lines(e.cues).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+    (e.easier ? '<div class="lab">Make it easier</div><div>' + esc(e.easier) + '</div>' : '') +
+    (e.harder ? '<div class="lab">Make it harder</div><div>' + esc(e.harder) + '</div>' : '') +
+    (e.scoring ? '<div class="lab">Scoring / success goal</div><div>' + esc(e.scoring) + '</div>' : '') +
+    (lines(e.levels).length ? '<div class="lab">Level adjustments</div><ul>' + lines(e.levels).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+    (e.notes ? '<div class="lab">Notes</div><div>' + esc(e.notes).replace(/\n/g, '<br>') + '</div>' : '');
+}
+/* read-only view of one exercise of the session (click on it in the list) */
+function viewExercise(id, it, r){
+  var e = exById(id);
+  if (!e) { toast('This exercise is missing from the library.', true); return; }
+  var m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = '<div class="sheet" style="width:min(1000px,100%)"><div class="row"><div class="grow"><span class="small" style="color:var(--m);font-weight:800">' + esc(e.code) + (r ? ' · ' + hm(r.a) + ' - ' + hm(r.b) : '') + (it ? ' · ' + esc(it.minutes) + ' min' : '') + '</span><h2 style="margin:2px 0 0">' + esc(e.name) + '</h2></div>' +
+    '<button class="btn" id="evE" type="button">Edit exercise</button><button class="btn ghost" id="evX" type="button">Close</button></div>' +
+    '<div class="exv"><div>' + drawSvg(e.drawing) + '</div><div>' +
+      (it && it.remark ? '<div style="background:#fde6f2;border-radius:10px;padding:8px 12px"><b>Note for this block:</b> ' + esc(it.remark) + '</div>' : '') +
+      (e.level || e.minP ? '<div class="small muted" style="margin-top:6px">' + esc(e.level || '') + (e.minP ? ' · ' + esc(e.minP) + (e.maxP ? '-' + esc(e.maxP) : '+') + ' players' : '') + '</div>' : '') +
+      exDetailHtml(e) +
+    '</div></div><p class="small muted" style="margin:0">Editing changes this exercise in the library, in every session that uses it.</p></div>';
+  document.body.appendChild(m);
+  function close(){ m.remove(); document.removeEventListener('keydown', esck); }
+  function esck(ev){ if (ev.key === 'Escape') close(); }
+  document.addEventListener('keydown', esck);
+  $('evX').onclick = close; m.addEventListener('click', function(ev){ if (ev.target === m) close(); });
+  $('evE').onclick = function(){ close(); openExercise(id); };
+}
+
+/* page 1 of the PDF: header, notes, clock times by start, session plan, exercise list */
+function practiceNo(s){
+  var d = String(s.date || '').slice(0, 10), L = (S.sessions || []).filter(function(x){ return x.week === s.week && x.teams === s.teams; }).map(function(x){ return String(x.date || '').slice(0, 10); });
+  if (L.indexOf(d) < 0) L.push(d);
+  L.sort(); return L.indexOf(d) + 1;
+}
+function printCover(s, rows){
+  var st = mins(s.start || '0:00'), total = rows.length ? rows[rows.length - 1].b - st : 0;
+  var code = String(s.teams || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean).join('') + '_' + (s.week || '') + '_P' + practiceNo(s);
+  function chip(kind, txt){ return '<span class="pchip ' + kind + '">' + txt + '</span>'; }
+  function rel(m){ return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
+  function hs(m){ return hm(m).replace(/\s*[ap]m$/i, ''); }
+  function short(n){ return String(n || '').split(':')[0].split(' (')[0]; }
+  var main = [], after = [];
+  String(s.notes || '').split('\n').forEach(function(l){ (/^!blue\s/.test(l) ? after : main).push(l); });
+  return '<div class="pcov"><div class="pbrand"><img src="' + LOGO + '" alt="M2"><div><b>M2 VOLLEYBALL CLUB</b><span>PRACTICE PLAN</span></div></div>' +
+    '<h1 class="ptitle">' + esc(code) + ' | ' + esc(s.tType || '') + ' | ' + esc(s.title) + '</h1>' +
+    '<div class="pdate">' + esc(fdate(s.date)) + ' · ' + hm(st) + ' - ' + hm(st + total) + '</div>' +
+    '<div class="plab">Note:</div>' + notesHtml(main.join('\n')) +
+    '<div class="nh">Clock times by start</div><div class="pclock"><b>Start ' + hm(st) + ':</b> ' + S.cur.items.map(function(it, i){ var e = exById(it.exerciseId) || {}, r = rows[i]; return '<span class="pci">' + chip(r.kind, hs(r.a) + '-' + hs(r.b)) + ' ' + esc(short(e.name)) + '</span>'; }).join('') + '</div>' +
+    '<div class="nh">Session plan (' + total + ' min)</div>' + S.cur.items.map(function(it, i){ var e = exById(it.exerciseId) || {}, r = rows[i]; return '<div class="prow">' + chip(r.kind, rel(r.a - st) + '-' + rel(r.b - st)) + ' <b>' + esc(it.minutes) + ' min</b> - ' + esc(e.name || '') + '</div>'; }).join('') +
+    notesHtml(after.join('\n')) +
+    '<div class="plab">Exercises:</div><ol class="pexl">' + S.cur.items.map(function(it){ var e = exById(it.exerciseId) || {}; return '<li>M2 ' + esc(e.code || '') + ' | ' + esc(e.name || '') + ' (' + esc(it.minutes) + ' min)</li>'; }).join('') + '</ol></div>';
+}
+
+/* print / PDF */
+function printSession(){
+  var s = S.cur.session, rows = clockRows();
+  var h = printCover(s, rows) +
+    S.cur.items.map(function(it, i){
+      var e = exById(it.exerciseId) || {}, r = rows[i];
+      return '<div class="pex"><div>' + drawSvg(e.drawing) + '</div><div><div><span class="clk">' + hm(r.a) + ' - ' + hm(r.b) + '</span> · ' + esc(it.minutes) + ' min</div><b>' + esc(e.code || '') + ' | ' + esc(e.name || '') + '</b>' +
+        (it.remark ? '<div><i>' + esc(it.remark) + '</i></div>' : '') +
+        exDetailHtml(e) +
+      '</div></div>';
+    }).join('');
+  $('print').innerHTML = h;
+  setTimeout(function(){ window.print(); }, 300);
+}
+
+/* ============================================================ exercise library */
+function renderLibrary(){
+  var q = S.exQ.toLowerCase();
+  var L = S.exercises.filter(function(e){
+    return (!q || (e.code + ' ' + e.name + ' ' + e.tags + ' ' + e.objective).toLowerCase().indexOf(q) >= 0) && (!S.exCat || String(e.cat).indexOf(S.exCat) === 0) && (!S.exLvl || e.level === S.exLvl);
+  }).sort(function(a, b){ return String(a.code).localeCompare(String(b.code)); });
+  var h = '<div class="row" style="margin-bottom:12px"><button class="btn pri" id="newE" type="button">+ New exercise</button><input type="text" id="exQ" class="grow" placeholder="Search exercises" value="' + esc(S.exQ) + '">' +
+    '<select id="exC"><option value="">All skills</option>' + CATS.map(function(c){ return '<option value="' + c[0] + '"' + (S.exCat === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select>' +
+    '<select id="exL"><option value="">All levels</option>' + LEVELS.map(function(l){ return '<option' + (S.exLvl === l ? ' selected' : '') + '>' + l + '</option>'; }).join('') + '</select>' +
+    '<span class="small muted">' + L.length + ' of ' + S.exercises.length + '</span></div>';
+  h += L.length ? '<div class="lib">' + L.map(function(e){ return '<div class="card ex" data-id="' + esc(e.id) + '"><div class="pic">' + drawSvg(e.drawing) + '</div><div class="meta"><span class="code">' + esc(e.code) + '</span><b>' + esc(e.name) + '</b><span class="small muted">' + esc(e.level || '') + (e.minP ? ' · ' + esc(e.minP) + (e.maxP ? '-' + esc(e.maxP) : '+') + ' players' : '') + '</span>' + (e.status === 'draft' ? '<span><span class="pill draft">draft</span></span>' : '') + '</div></div>'; }).join('') + '</div>' : '<div class="card empty">No exercises match.</div>';
+  $('main').innerHTML = h;
+  $('exQ').oninput = function(){ S.exQ = this.value; var p = this.selectionStart; renderLibrary(); var i = $('exQ'); i.focus(); i.setSelectionRange(p, p); };
+  $('exC').onchange = function(){ S.exCat = this.value; renderLibrary(); };
+  $('exL').onchange = function(){ S.exLvl = this.value; renderLibrary(); };
+  $('newE').onclick = function(){ openExercise(null); };
+  [].forEach.call(document.querySelectorAll('.ex'), function(el){ el.onclick = function(){ openExercise(el.getAttribute('data-id')); }; });
+}
+function openExercise(id){
+  var src = id ? exById(id) : null;
+  var e = src ? JSON.parse(JSON.stringify(src)) : { id: '', code: '', cat: 'POS-CTRL', name: '', level: 'All levels', minP: 6, maxP: 12, minutes: 15, objective: '', setup: '', steps: '', cues: '', easier: '', harder: '', scoring: '', levels: '', notes: '', drawing: { v: 'full', items: [] }, tags: '', status: 'draft' };
+  var cat0 = String(e.cat || 'POS-CTRL').split('-'), skill = cat0[0], stage = cat0[1] || 'CTRL';
+  var m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = '<div class="sheet"><div class="row"><h2 class="grow">' + (id ? esc(e.code) + ' · Edit exercise' : 'New exercise') + '</h2><button class="btn ghost" id="exX" type="button">Close</button></div>' +
+    '<div class="exedit"><div id="ced"></div><div class="fields">' +
+      '<div class="grid2"><label class="f">Skill<select id="e-skill">' + CATS.map(function(c){ return '<option value="' + c[0] + '"' + (skill === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></label>' +
+      '<label class="f">Stage<select id="e-stage">' + STAGES.map(function(c){ return '<option value="' + c[0] + '"' + (stage === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></label></div>' +
+      '<label class="f">Exercise name (short, in English)<input type="text" id="e-name" value="' + esc(e.name) + '" placeholder="Side-Out by Position: Serve, Pass, Set, Hit"></label>' +
+      '<div class="grid4"><label class="f" style="grid-column:span 2">Level<select id="e-level">' + LEVELS.map(function(l){ return '<option' + (e.level === l ? ' selected' : '') + '>' + l + '</option>'; }).join('') + '</select></label>' +
+      '<label class="f">Min players<input type="number" id="e-minP" value="' + esc(e.minP) + '"></label><label class="f">Max players<input type="number" id="e-maxP" value="' + esc(e.maxP) + '"></label></div>' +
+      '<div class="grid2"><label class="f">Default minutes<input type="number" id="e-min" value="' + esc(e.minutes) + '"></label><label class="f">Status<select id="e-status"><option value="draft"' + (e.status !== 'approved' ? ' selected' : '') + '>Draft</option><option value="approved"' + (e.status === 'approved' ? ' selected' : '') + '>Approved</option></select></label></div>' +
+      '<label class="f">Goal (one sentence)<textarea id="e-obj" rows="2">' + esc(e.objective) + '</textarea></label>' +
+      '<label class="f">Setup<textarea id="e-setup" rows="2">' + esc(e.setup) + '</textarea></label>' +
+      '<label class="f">How it works (one step per line)<textarea id="e-steps" rows="5">' + esc(e.steps) + '</textarea></label>' +
+      '<label class="f">Coaching cues (one per line, short)<textarea id="e-cues" rows="3">' + esc(e.cues) + '</textarea></label>' +
+      '<div class="grid2"><label class="f">Make it easier<textarea id="e-easy" rows="2">' + esc(e.easier) + '</textarea></label><label class="f">Make it harder<textarea id="e-hard" rows="2">' + esc(e.harder) + '</textarea></label></div>' +
+      '<label class="f">Scoring / success goal<textarea id="e-score" rows="2">' + esc(e.scoring) + '</textarea></label>' +
+      '<label class="f">Level adjustments (Regional / National / Elite)<textarea id="e-lv" rows="3">' + esc(e.levels) + '</textarea></label>' +
+      '<label class="f">Notes and safety<textarea id="e-notes" rows="2">' + esc(e.notes) + '</textarea></label>' +
+      '<label class="f">Tags<input type="text" id="e-tags" value="' + esc(e.tags) + '" placeholder="serve receive, 6v6, beginners"></label>' +
+    '</div></div>' +
+    '<div class="row"><button class="btn pri" id="exS" type="button">Save exercise</button>' + (id ? '<button class="btn" id="exD" type="button">Duplicate</button><span class="grow"></span><button class="btn ghost" id="exDel" type="button">Delete</button>' : '') + '</div></div>';
+  document.body.appendChild(m);
+  var ed = CourtEditor($('ced'), parseD(e.drawing));
+  function close(){ ed.destroy(); m.remove(); }
+  $('exX').onclick = close;
+  function collect(){
+    e.cat = $('e-skill').value + '-' + $('e-stage').value; e.name = $('e-name').value.trim(); e.level = $('e-level').value;
+    e.minP = +$('e-minP').value || ''; e.maxP = +$('e-maxP').value || ''; e.minutes = +$('e-min').value || 15; e.status = $('e-status').value;
+    e.objective = $('e-obj').value.trim(); e.setup = $('e-setup').value.trim(); e.steps = $('e-steps').value.trim(); e.cues = $('e-cues').value.trim();
+    e.easier = $('e-easy').value.trim(); e.harder = $('e-hard').value.trim(); e.scoring = $('e-score').value.trim(); e.levels = $('e-lv').value.trim(); e.notes = $('e-notes').value.trim(); e.tags = $('e-tags').value.trim();
+    e.drawing = JSON.stringify(ed.get());
+    if (src && src.cat !== e.cat) e.code = '';            // new skill/stage -> new code
+    return e;
+  }
+  $('exS').onclick = function(){
+    collect(); if (!e.name) { toast('Give the exercise a name.', true); return; }
+    this.disabled = true; var b = this;
+    run('pl_saveExercise', e).then(function(saved){
+      var i = S.exercises.findIndex(function(x){ return x.id === saved.id; }); if (i >= 0) S.exercises[i] = saved; else S.exercises.push(saved);
+      toast('Exercise saved · ' + saved.code); close(); render();
+    }).catch(function(err){ toast(err, true); b.disabled = false; });
+  };
+  if ($('exD')) $('exD').onclick = function(){ collect(); var c = JSON.parse(JSON.stringify(e)); c.id = ''; c.code = ''; c.name = c.name + ' (copy)'; c.status = 'draft'; run('pl_saveExercise', c).then(function(saved){ S.exercises.push(saved); toast('Copy created · ' + saved.code); close(); render(); }).catch(function(err){ toast(err, true); }); };
+  if ($('exDel')) $('exDel').onclick = function(){ if (!confirmInline(this, 'Click again to delete')) return; run('pl_deleteExercise', e.id).then(function(){ S.exercises = S.exercises.filter(function(x){ return x.id !== e.id; }); toast('Exercise deleted'); close(); render(); }).catch(function(err){ toast(err, true); }); };
+}
+
+/* ============================================================ court editor */
+var TOOLS = [
+  ['sel', 'Select / move', '<svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" fill="#151515"/></svg>'],
+  ['pA', 'Player (pink)', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#e6007e"/></svg>'],
+  ['pB', 'Player (navy)', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#1b2a6b"/></svg>'],
+  ['pN', 'Player (gray)', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#6b7280"/></svg>'],
+  ['c', 'Coach', '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="#151515"/><text x="12" y="17" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">C</text></svg>'],
+  ['b', 'Ball', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#ffd43b" stroke="#151515" stroke-width="2"/></svg>'],
+  ['k', 'Cone', '<svg viewBox="0 0 24 24"><polygon points="12,3 20,20 4,20" fill="#ff7a1a"/></svg>'],
+  ['x', 'Box', '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="2" fill="#a1887f" stroke="#4e342e" stroke-width="2"/></svg>'],
+  ['g', 'Target', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#e6007e" stroke-width="2.5" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="2.5" fill="#e6007e"/></svg>'],
+  ['z', 'Zone', '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="rgba(230,0,126,.15)" stroke="#e6007e" stroke-width="2" stroke-dasharray="4 3"/></svg>'],
+  ['t', 'Text', '<svg viewBox="0 0 24 24"><text x="12" y="18" text-anchor="middle" font-size="17" font-weight="900" fill="#151515">T</text></svg>'],
+  ['-'],
+  ['a:move', 'Player moves', '<svg viewBox="0 0 24 24"><path d="M3 19L19 5" stroke="#151515" stroke-width="2.5"/><polygon points="21,3 13,6 18,11" fill="#151515"/></svg>'],
+  ['a:run', 'Player runs (dotted)', '<svg viewBox="0 0 24 24"><path d="M3 19L19 5" stroke="#1b2a6b" stroke-width="2.5" stroke-dasharray="1 4" stroke-linecap="round"/><polygon points="21,3 13,6 18,11" fill="#1b2a6b"/></svg>'],
+  ['a:ball', 'Ball path (dashed)', '<svg viewBox="0 0 24 24"><path d="M3 19L19 5" stroke="#151515" stroke-width="2" stroke-dasharray="4 3"/><polygon points="21,3 13,6 18,11" fill="#151515"/></svg>'],
+  ['a:hit', 'Attack / hit', '<svg viewBox="0 0 24 24"><path d="M3 19L19 5" stroke="#e6007e" stroke-width="3"/><polygon points="21,3 13,6 18,11" fill="#e6007e"/></svg>']
+];
+function CourtEditor(host, d){
+  d = { v: d.v || 'full', items: (d.items || []).slice() };
+  var tool = 'sel', sel = -1, drag = null, undo = [], counters = { A: 0, B: 0 };
+  d.items.forEach(function(it){ if (it.t === 'p' && /^\d+$/.test(it.l || '')) counters[it.c] = Math.max(counters[it.c] || 0, +it.l); });
+  host.innerHTML = '<div class="ce"><div class="tools" id="ceT"></div><div><div class="row" style="margin-bottom:6px"><select id="ceV"><option value="full">Full court</option><option value="half">Half court (near side)</option><option value="halftop">Half court (far side)</option></select><button class="btn sm" id="ceU" type="button">Undo</button><button class="btn sm" id="ceC" type="button">Clear</button><span class="small muted grow">Pick a tool, then click the court. Arrows: drag from start to end.</span></div><div class="canvas" id="ceS"></div><div class="prop" id="ceP"></div></div></div>';
+  var T = host.querySelector('#ceT'), SV = host.querySelector('#ceS'), P = host.querySelector('#ceP'), V = host.querySelector('#ceV');
+  T.innerHTML = TOOLS.map(function(t){ return t[0] === '-' ? '<hr>' : '<button type="button" data-t="' + t[0] + '"' + (t[0] === tool ? ' class="on"' : '') + '><i>' + t[2] + '</i>' + t[1] + '</button>'; }).join('');
+  V.value = d.v;
+  function snap(){ undo.push(JSON.stringify(d)); if (undo.length > 60) undo.shift(); }
+  function handles(){
+    if (sel < 0 || !d.items[sel]) return '';
+    var it = d.items[sel];
+    if (it.t === 'a') return '<circle data-h="1" cx="' + it.x1 + '" cy="' + it.y1 + '" r="22" fill="#fff" stroke="#e6007e" stroke-width="6"/><circle data-h="2" cx="' + it.x2 + '" cy="' + it.y2 + '" r="22" fill="#fff" stroke="#e6007e" stroke-width="6"/>';
+    if (it.t === 'z') return '<rect x="' + (Math.min(it.x, it.x + it.w) - 4) + '" y="' + (Math.min(it.y, it.y + it.h) - 4) + '" width="' + (Math.abs(it.w) + 8) + '" height="' + (Math.abs(it.h) + 8) + '" fill="none" stroke="#151515" stroke-width="4" stroke-dasharray="10 8"/><circle data-h="z" cx="' + (it.x + it.w) + '" cy="' + (it.y + it.h) + '" r="22" fill="#fff" stroke="#e6007e" stroke-width="6"/>';
+    var r = it.t === 'x' ? 80 : (it.t === 't' ? 70 : 58);
+    return '<circle cx="' + it.x + '" cy="' + (it.t === 't' ? it.y - 18 : it.y) + '" r="' + r + '" fill="none" stroke="#151515" stroke-width="5" stroke-dasharray="12 9"/>';
+  }
+  function paint(){ SV.innerHTML = drawSvg(d, { editing: true, extra: handles() }); props(); }
+  function pt(ev){ var s = SV.querySelector('svg'), p = s.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; var q = p.matrixTransform(s.getScreenCTM().inverse()); return { x: Math.round(q.x), y: Math.round(q.y) }; }
+  function props(){
+    if (sel < 0 || !d.items[sel]) { P.innerHTML = '<span class="small muted">' + d.items.length + ' items on the court.</span>'; return; }
+    var it = d.items[sel], h = '';
+    if (it.t === 'p') h += '<label class="small">Label <input type="text" id="cpL" maxlength="3" style="width:64px" value="' + esc(it.l || '') + '"></label><span class="small muted">S, OH, MB, OPP, L, 1-6…</span><select id="cpC"><option value="A">Pink</option><option value="B">Navy</option><option value="N">Gray</option></select>';
+    if (it.t === 'c') h += '<label class="small">Label <input type="text" id="cpL" maxlength="2" style="width:56px" value="' + esc(it.l || 'C') + '"></label>';
+    if (it.t === 't') h += '<label class="small">Text <input type="text" id="cpL" maxlength="24" value="' + esc(it.l || '') + '"></label><select id="cpS"><option value="44">Small</option><option value="56">Medium</option><option value="72">Large</option></select>';
+    if (it.t === 'a') h += '<select id="cpA"><option value="move">Player moves</option><option value="run">Player runs (dotted)</option><option value="ball">Ball path (dashed)</option><option value="hit">Attack / hit</option></select><label class="small">Curve <input type="range" id="cpB" min="-300" max="300" step="10" value="' + (+it.bend || 0) + '"></label>';
+    h += '<button class="btn sm" id="cpF" type="button">Bring to front</button><button class="btn sm" id="cpD" type="button">Delete</button>';
+    P.innerHTML = h;
+    var L = P.querySelector('#cpL'); if (L) L.oninput = function(){ it.l = L.value.toUpperCase().slice(0, it.t === 't' ? 24 : 3); if (it.t === 't') it.l = L.value; SV.innerHTML = drawSvg(d, { editing: true, extra: handles() }); };
+    if (L) L.onfocus = snap;
+    var C = P.querySelector('#cpC'); if (C) { C.value = it.c || 'A'; C.onchange = function(){ snap(); it.c = C.value; paint(); }; }
+    var Z = P.querySelector('#cpS'); if (Z) { Z.value = String(it.s || 56); Z.onchange = function(){ snap(); it.s = +Z.value; paint(); }; }
+    var A = P.querySelector('#cpA'); if (A) { A.value = it.s || 'move'; A.onchange = function(){ snap(); it.s = A.value; paint(); }; }
+    var B = P.querySelector('#cpB'); if (B) { B.onpointerdown = snap; B.oninput = function(){ it.bend = +B.value; SV.innerHTML = drawSvg(d, { editing: true, extra: handles() }); }; }
+    P.querySelector('#cpF').onclick = function(){ snap(); var x = d.items.splice(sel, 1)[0]; d.items.push(x); sel = d.items.length - 1; paint(); };
+    P.querySelector('#cpD').onclick = del;
+  }
+  function del(){ if (sel < 0) return; snap(); d.items.splice(sel, 1); sel = -1; paint(); }
+  T.onclick = function(ev){ var b = ev.target.closest('button'); if (!b) return; tool = b.getAttribute('data-t'); [].forEach.call(T.querySelectorAll('button'), function(x){ x.classList.toggle('on', x === b); }); };
+  V.onchange = function(){ snap(); d.v = V.value; paint(); };
+  host.querySelector('#ceU').onclick = function(){ if (!undo.length) return; d = JSON.parse(undo.pop()); sel = -1; paint(); };
+  host.querySelector('#ceC').onclick = function(){ if (!confirmInline(this, 'Click again')) return; snap(); d.items = []; sel = -1; counters = { A: 0, B: 0 }; paint(); };
+  SV.addEventListener('pointerdown', function(ev){
+    if (!SV.querySelector('svg')) return;
+    var p = pt(ev), tgt = ev.target, hEl = tgt.closest('[data-h]'), iEl = tgt.closest('[data-i]');
+    SV.setPointerCapture(ev.pointerId);
+    if (hEl && sel >= 0) { snap(); drag = { mode: 'h', h: hEl.getAttribute('data-h') }; return; }
+    if (tool === 'sel') {
+      if (iEl) { sel = +iEl.getAttribute('data-i'); var it = d.items[sel]; snap(); drag = { mode: 'move', sx: p.x, sy: p.y, o: JSON.parse(JSON.stringify(it)) }; }
+      else sel = -1;
+      paint(); return;
+    }
+    snap();
+    var nt;
+    if (tool.indexOf('a:') === 0) { nt = { t: 'a', s: tool.slice(2), x1: p.x, y1: p.y, x2: p.x, y2: p.y, bend: 0 }; d.items.push(nt); sel = d.items.length - 1; drag = { mode: 'h', h: '2', fresh: true }; paint(); return; }
+    if (tool === 'z') { nt = { t: 'z', x: p.x, y: p.y, w: 0, h: 0 }; d.items.push(nt); sel = d.items.length - 1; drag = { mode: 'h', h: 'z', fresh: true }; paint(); return; }
+    if (tool[0] === 'p') { var c = tool[1]; counters[c] = (counters[c] || 0) + 1; nt = { t: 'p', c: c, x: p.x, y: p.y, l: c === 'N' ? '' : String(counters[c]) }; }
+    else if (tool === 't') nt = { t: 't', x: p.x, y: p.y, l: 'Text', s: 56 };
+    else nt = { t: tool, x: p.x, y: p.y };
+    d.items.push(nt); sel = d.items.length - 1; paint();
+    if (tool === 't') { var L = P.querySelector('#cpL'); if (L) { L.focus(); L.select(); } }
+  });
+  SV.addEventListener('pointermove', function(ev){
+    if (!drag || sel < 0) return;
+    var p = pt(ev), it = d.items[sel];
+    if (drag.mode === 'move') {
+      var dx = p.x - drag.sx, dy = p.y - drag.sy, o = drag.o;
+      if (it.t === 'a') { it.x1 = o.x1 + dx; it.y1 = o.y1 + dy; it.x2 = o.x2 + dx; it.y2 = o.y2 + dy; }
+      else { it.x = o.x + dx; it.y = o.y + dy; }
+    } else if (drag.h === '1') { it.x1 = p.x; it.y1 = p.y; }
+    else if (drag.h === '2') { it.x2 = p.x; it.y2 = p.y; }
+    else if (drag.h === 'z') { it.w = p.x - it.x; it.h = p.y - it.y; }
+    SV.innerHTML = drawSvg(d, { editing: true, extra: handles() });
+  });
+  function end(){
+    if (drag && drag.fresh && sel >= 0) {
+      var it = d.items[sel];
+      var small = it.t === 'a' ? Math.abs(it.x2 - it.x1) + Math.abs(it.y2 - it.y1) < 40 : Math.abs(it.w) + Math.abs(it.h) < 40;
+      if (small) { d.items.splice(sel, 1); sel = -1; undo.pop(); }
+    }
+    drag = null; paint();
+  }
+  SV.addEventListener('pointerup', end); SV.addEventListener('pointercancel', end);
+  function key(ev){
+    if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
+    if ((ev.key === 'Delete' || ev.key === 'Backspace') && sel >= 0) { ev.preventDefault(); del(); }
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === 'z') { ev.preventDefault(); host.querySelector('#ceU').click(); }
+    if (ev.key === 'Escape') { sel = -1; paint(); }
+  }
+  document.addEventListener('keydown', key);
+  paint();
+  return { get: function(){ return d; }, destroy: function(){ document.removeEventListener('keydown', key); } };
+}
+
+boot();
+</script>
+</body>
+</html>
